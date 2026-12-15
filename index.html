@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!-- Side-by-side of the four DramaPop casting-page concepts: two phone screenshots each and a link to the live preview -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casting page: 4 concepts</title>
+<meta name="claude:search" content="A side-by-side of four design concepts for a short-drama casting page: film premiere, neon pop, hologram, and episodes. Each shows two phone screenshots and opens a live preview where the form, the nine-photo session and the signature can be tried. Dark, cinematic gallery of mobile landing-page mockups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f0d14;--card:#1a1722;--line:rgba(255,255,255,.12);--ink:#f5f2fa;--muted:#b3abc4;--accent:#ff4d9d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:32px 16px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#ff4d9d,#8251ec);flex:none}
+h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
+.note{width:100%;color:var(--muted);font-size:14px;margin:0}
+main{max-width:1240px;margin:0 auto;padding:16px 16px 64px;display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+article{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:16px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+h2{margin:0;font-size:24px;line-height:1.1;letter-spacing:-.01em}
+.score{color:var(--muted);font-size:14px;white-space:nowrap}
+.score b{color:var(--ink)}
+p{margin:0;color:var(--muted)}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.phones img{width:100%;height:auto;aspect-ratio:600/1300;object-fit:cover;object-position:top;border-radius:16px;border:1px solid var(--line);background:#000;display:block}
+a.go{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:var(--accent);color:#1a0b14;font-weight:800;text-decoration:none;font-size:16px}
+a.go:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+</style>
+</head>
+<body>
+<header>
+  <span class="mark" aria-hidden="true"></span>
+  <h1>Casting page: 4 concepts</h1>
+  <p class="note">Live previews: try the form, photos and signature. Sending and tracking are off. Best on a phone.</p>
+</header>
+<main id="list"></main>
+<script>
+{
+  const concepts = [
+    { slug: 'premiere', name: 'Premiere', score: 8, line: 'A film premiere: countdown, spotlight, a gold 3D head that shows each angle, photos develop like instant prints.' },
+    { slug: 'neon-pop', name: 'Neon Pop', score: 8.5, line: 'Short-video energy: a living neon background, one question per screen, photos pop in as stickers.' },
+    { slug: 'hologram', name: 'Hologram', score: 8, line: 'Becoming an AI character: a face scan guides each angle, the nine photos assemble into a holographic card.' },
+    { slug: 'episodes', name: 'Episodes', score: 8, line: 'The application plays as a short drama: story bars, cliffhanger cuts, credits with your name as the lead.' },
+  ];
+  document.getElementById('list').innerHTML = concepts.map((c) => `
+    <article>
+      <div class="top"><h2>${c.name}</h2><span class="score">QA wow <b>${c.score}</b>/10</span></div>
+      <p>${c.line}</p>
+      <div class="phones">
+        <img src="shots/${c.slug}-1.jpg" alt="${c.name}: opening screen on a phone" loading="lazy" width="600" height="1300">
+        <img src="shots/${c.slug}-2.jpg" alt="${c.name}: photo session on a phone" loading="lazy" width="600" height="1300">
+      </div>
+      <a class="go" href="variants/${c.slug}/casting.html">Open ${c.name} live</a>
+    </article>`).join('');
+}
+</script>
+</body>
+</html>
