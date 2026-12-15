@@ -181,10 +181,12 @@
           <p class="caption" data-words>9 сцен. Повторюйте за головою</p>
           <div class="monitor" data-monitor>
             <canvas class="monitor-canvas" data-guide-canvas width="480" height="480" aria-hidden="true"></canvas>
+            <span class="take" aria-hidden="true"><img class="take-img" data-take alt=""><span class="take-label" data-take-label>Знято</span></span>
             <span class="flash" data-flash aria-hidden="true"></span>
             <span class="corner c-tl" aria-hidden="true"></span><span class="corner c-tr" aria-hidden="true"></span><span class="corner c-bl" aria-hidden="true"></span><span class="corner c-br" aria-hidden="true"></span>
             <span class="monitor-rec" aria-hidden="true"><span class="rec"></span>REC</span>
             <span class="monitor-count" data-monitor-count aria-hidden="true">0/9</span>
+            <span class="monitor-progress" aria-hidden="true"><span></span></span>
             <div class="monitor-sub" aria-live="polite">
               <p class="monitor-scene" data-monitor-scene>Сцена 1 · Анфас</p>
               <p class="monitor-hint" data-monitor-hint><span>Прямо в камеру</span></p>
@@ -192,6 +194,12 @@
           </div>
         </div>
         <div class="ep-body">
+          <ol class="scenes" data-slots></ol>
+          <p class="error" id="e-photos" data-error-for="photos" hidden></p>
+          <label class="btn btn-ghost btn-block pick-many">
+            <input class="sr-only" type="file" accept="image/*" multiple data-photo-many>
+            <span class="pick-icon" aria-hidden="true"></span>Кілька фото з галереї
+          </label>
           <ul class="tips" aria-label="Як знімати">
             <li class="tip"><span class="ti ti-sun" aria-hidden="true"></span>Денне світло</li>
             <li class="tip"><span class="ti ti-wall" aria-hidden="true"></span>Однотонний фон</li>
@@ -200,12 +208,6 @@
             <li class="tip"><span class="ti ti-brush" aria-hidden="true"></span>Мінімум макіяжу</li>
             <li class="tip"><span class="ti ti-frame" aria-hidden="true"></span>Обличчя на весь кадр</li>
           </ul>
-          <ol class="scenes" data-slots></ol>
-          <p class="error" id="e-photos" data-error-for="photos" hidden></p>
-          <label class="btn btn-ghost btn-block pick-many">
-            <input class="sr-only" type="file" accept="image/*" multiple data-photo-many>
-            <span class="pick-icon" aria-hidden="true"></span>Кілька фото з галереї
-          </label>
         </div>
       </section>
 
@@ -285,6 +287,7 @@
         <h1 class="done-title" id="done-title">Заявку надіслано</h1>
         <p class="lede">Напишемо на <strong data-done-email></strong>, якщо вас оберуть.</p>
         <p class="chip chip-mail">Згода і дані: [CONTACT EMAIL]</p>
+        <div class="done-sheet" data-done-sheet aria-hidden="true"></div>
       </div>
     </section>
   </main>

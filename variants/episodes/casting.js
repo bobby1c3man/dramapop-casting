@@ -1,11 +1,11 @@
-// Episodes casting controller: episode flow with cinematic cuts, story bars, the wireframe-head photo guide, photo slots, the glowing signature pad, validation, submit and the credits finale
+// Episodes casting controller: episode flow with cinematic cuts, story bars, the sculpted-head photo guide that demonstrates each turn, the scene strip, the glowing signature pad, validation, submit, Back-button history and the credits finale
 import {
   PHOTO_ANGLES, EYE_COLORS, HAIR_COLORS, GENDERS, COUNTRIES,
   validateApplication, fitWithin, buildPayload,
 } from '../../lib/casting.js';
 import { campaignParams } from '../../lib/visit.js';
-import { EPISODES, stepOf, stepErrors, orderedErrors, firstErrorStep, stepProgress, firstName } from './steps.js';
-import { poseFor, drawHead } from './mesh.js';
+import { EPISODES, stepOf, stepErrors, orderedErrors, firstErrorStep, stepProgress, firstName, SHORT_HINTS } from './steps.js';
+import { poseFor, drawHead, cueFor } from './mesh.js';
 
 const config = () => ({ brand: 'DramaPop', metaPixelId: '', posthogKey: '', posthogHost: 'https://us.i.posthog.com', endpoint: '', debug: false, ...(window.CASTING_CONFIG || {}) });
 const CFG = config();
@@ -108,6 +108,10 @@ function fillOptions() {
 }
 
 /* ---------- head renderer: hero, monitor guide and static scene thumbnails ---------- */
+const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+const POSE_KEYS = ['yaw', 'pitch', 'smile', 'zoom', 'body'];
+const DEMO = { rest: 0.5, turn: 0.9, hold: 1.7, back: 0.5 }; // seconds: front, turn into the pose, hold it, ease back
+
 class HeadView {
   constructor(canvas, style) {
     this.canvas = canvas;
@@ -115,14 +119,21 @@ class HeadView {
     this.ctx = canvas.getContext('2d');
     this.pose = poseFor('front');
     this.target = poseFor('front');
+    this.cue = { dir: null, amount: 0 };
+    this.demoAt = 0;
     this.glow = 0;
     this.visible = true;
     this.active = style === 'hero';
+    this.cost = 0;
+    this.frame = 0;
     this.w = 0;
     this.h = 0;
   }
-  setTarget(key) {
+  // the guide shows the move: from facing the camera it turns into the pose, holds it, and eases back; delay lets a "take" finish first
+  setTarget(key, { delay = 0 } = {}) {
     this.target = poseFor(key);
+    this.cue = cueFor(key);
+    this.demoAt = performance.now() / 1000 + delay - DEMO.rest;
     if (reduced()) { this.pose = { ...this.target }; this.draw(0); }
   }
   pulse() { this.glow = 1; if (reduced()) this.draw(0); }
@@ -139,39 +150,61 @@ class HeadView {
     }
     return true;
   }
+  desired(t) {
+    const tg = this.target;
+    if (this.style === 'hero') return { ...tg, yaw: Math.sin(t * 0.45) * 70, pitch: Math.sin(t * 0.7) * 8, smile: (Math.sin(t * 0.9) + 1) / 2, body: Math.sin(t * 0.45) * 10 };
+    if (!this.cue.dir) return { ...tg, yaw: tg.yaw + Math.sin(t * 1.1) * 4, pitch: tg.pitch + Math.sin(t * 0.8) * 2 };
+    const cycle = DEMO.rest + DEMO.turn + DEMO.hold + DEMO.back;
+    const ph = ((t - this.demoAt) % cycle + cycle) % cycle;
+    let k;
+    if (t < this.demoAt + DEMO.rest) k = 0;
+    else if (ph < DEMO.rest) k = 0;
+    else if (ph < DEMO.rest + DEMO.turn) k = ease((ph - DEMO.rest) / DEMO.turn);
+    else if (ph < DEMO.rest + DEMO.turn + DEMO.hold) k = 1;
+    else k = 1 - ease((ph - DEMO.rest - DEMO.turn - DEMO.hold) / DEMO.back);
+    const out = {};
+    for (const key of POSE_KEYS) out[key] = (key === 'smile' || key === 'zoom' ? tg[key] : tg[key] * k);
+    out.yaw += Math.sin(t * 1.1) * 2;
+    return out;
+  }
   step(dt, t) {
-    const k = Math.min(1, dt * 3.2);
-    for (const key of ['yaw', 'pitch', 'smile', 'zoom', 'body']) this.pose[key] += ((this.target[key] ?? 0) - (this.pose[key] ?? 0)) * k;
+    const want = this.desired(t);
+    const k = Math.min(1, dt * (this.style === 'hero' ? 20 : 7));
+    for (const key of POSE_KEYS) this.pose[key] += ((want[key] ?? 0) - (this.pose[key] ?? 0)) * k;
     this.glow = Math.max(0, this.glow - dt * 1.4);
+    // a slow device draws the head every other frame instead of dropping the page's frames
+    this.frame += 1;
+    if (this.cost > 9 && this.frame % 2) return;
+    const t0 = performance.now();
     this.draw(t);
+    this.cost = this.cost * 0.9 + (performance.now() - t0) * 0.1;
   }
   draw(t) {
     if (!this.fit()) return;
     const { ctx, w, h } = this;
     ctx.clearRect(0, 0, w, h);
     let pose = this.pose;
-    if (!reduced()) {
-      if (this.style === 'hero') {
-        pose = { ...pose, yaw: Math.sin(t * 0.45) * 70, pitch: Math.sin(t * 0.7) * 8, smile: (Math.sin(t * 0.9) + 1) / 2 };
-      } else {
-        pose = { ...pose, yaw: pose.yaw + Math.sin(t * 1.1) * 4, pitch: pose.pitch + Math.sin(t * 0.8) * 2 };
-      }
-    } else if (this.style === 'hero') {
-      pose = { ...pose, yaw: -28, pitch: 4, smile: 0.6 };
-    }
-    drawHead(ctx, w, h, pose, { style: 'guide', glow: this.glow, time: reduced() ? 0 : t, dpr: DPR() });
-    if (this.style === 'hero' && !reduced()) drawOrbit(ctx, w, h, t);
+    if (reduced()) pose = this.style === 'hero' ? { ...this.target, yaw: -28, pitch: 4, smile: 0.6, body: -4 } : { ...this.target };
+    const d = DPR();
+    // keep the head clear of REC and the count at the top and of the scene caption at the bottom
+    const inset = this.style === 'hero' ? { top: 48 * d, bottom: 28 * d } : { top: 44 * d, bottom: 78 * d };
+    const orbit = this.style === 'hero' && !reduced();
+    if (orbit) drawOrbit(ctx, w, h, t, false);
+    drawHead(ctx, w, h, pose, { style: 'guide', glow: this.glow, time: reduced() ? 0 : t, dpr: d, cue: this.style === 'guide' ? this.cue : null, inset });
+    if (orbit) drawOrbit(ctx, w, h, t, true);
   }
 }
 
-function drawOrbit(ctx, w, h, t) {
+// particles circle the head: the far half is drawn before the head, the near half after it
+function drawOrbit(ctx, w, h, t, near) {
   const size = Math.min(w, h);
-  const cx = w / 2; const cy = h * 0.47; const rx = size * 0.42; const ry = size * 0.12;
+  const cx = w / 2; const cy = h * 0.4; const rx = Math.min(w * 0.44, size * 0.62); const ry = size * 0.1;
   for (let i = 0; i < 28; i += 1) {
     const a = t * 0.6 + (i / 28) * Math.PI * 2;
     const x = cx + Math.cos(a) * rx;
     const y = cy + Math.sin(a) * ry + Math.sin(a * 3 + i) * 4;
     const depth = (Math.sin(a) + 1) / 2;
+    if ((Math.sin(a) > 0) !== near) continue;
     ctx.globalAlpha = 0.25 + depth * 0.6;
     ctx.fillStyle = i % 3 ? '#ffd166' : '#6fe9ff';
     ctx.beginPath();
@@ -229,14 +262,22 @@ function setupHeads() {
   }
 }
 
+// the scene cards' pose heads are drawn once, one per frame, so opening the photo step never stalls a phone
+let thumbsDrawn = false;
 function drawThumbs() {
-  for (const c of $$('[data-thumb]')) {
+  if (thumbsDrawn) return;
+  thumbsDrawn = true;
+  const list = $$('[data-thumb]');
+  const one = () => {
+    const c = list.shift();
+    if (!c) return;
     try {
-      const size = 200;
-      c.width = size; c.height = size;
-      drawHead(c.getContext('2d'), size, size, poseFor(c.dataset.thumb), { style: 'thumb', dpr: 1 });
+      c.width = 180; c.height = 240;
+      drawHead(c.getContext('2d'), 180, 240, poseFor(c.dataset.thumb), { style: 'thumb', dpr: 1 });
     } catch { /* decorative */ }
-  }
+    requestAnimationFrame(one);
+  };
+  requestAnimationFrame(one);
 }
 
 /* ---------- photo scenes ---------- */
@@ -293,26 +334,25 @@ async function shrink(file) {
 }
 
 let photoNote = '';
-// on-screen hints stay at three words at most: the turning head shows the rest
-const SHORT_HINT = {
-  front: 'Прямо в камеру', front_smile: 'Усміхніться', three_quarter_left: 'Трохи ліворуч', three_quarter_right: 'Трохи праворуч',
-  profile_left: 'Ліве плече вперед', profile_right: 'Праве плече вперед', chin_up: 'Голову трохи вгору', chin_down: 'Голову трохи вниз',
-  shoulders: 'Голова і плечі',
-};
 const nextAngle = () => PHOTO_ANGLES.find((a) => !photos[a.key]) || null;
 
-function updateMonitor({ animate = false } = {}) {
+let lastTarget = '';
+function updateMonitor({ animate = false, delay = 0 } = {}) {
   const a = nextAngle();
   const count = Object.keys(photos).length;
   $('[data-monitor-count]').textContent = `${count}/${PHOTO_ANGLES.length}`;
+  $('[data-monitor]').style.setProperty('--done', String(count / PHOTO_ANGLES.length));
   const idx = a ? PHOTO_ANGLES.indexOf(a) : -1;
   $('[data-monitor-scene]').textContent = a ? `Сцена ${idx + 1} · ${a.label}` : 'Усі 9 сцен знято';
-  $('[data-monitor-hint] span').textContent = a ? SHORT_HINT[a.key] || a.label : 'Торкніться, щоб перезняти';
+  $('[data-monitor-hint] span').textContent = a ? SHORT_HINTS[a.key] || a.label : 'Можна перезняти';
+  let currentEl = null;
   for (const s of $$('.scene')) {
-    if (a && s.dataset.angle === a.key) s.dataset.current = '';
+    if (a && s.dataset.angle === a.key) { s.dataset.current = ''; currentEl = s; }
     else delete s.dataset.current;
   }
-  if (guideView) guideView.setTarget(a ? a.key : 'front_smile');
+  const key = a ? a.key : 'front_smile';
+  if (guideView && key !== lastTarget) { guideView.setTarget(key, { delay }); lastTarget = key; }
+  if (currentEl) revealScene(currentEl);
   if (animate) {
     const m = $('[data-monitor]');
     m.classList.remove('pulse');
@@ -321,6 +361,38 @@ function updateMonitor({ animate = false } = {}) {
   }
   updateActions();
   updateStories();
+}
+
+// on a phone the scenes are a swipeable strip: the current scene slides into view beside the guide; on a desktop the page scrolls to a hidden one
+function revealScene(el) {
+  const strip = $('[data-slots]');
+  if (!strip) return;
+  if (strip.scrollWidth <= strip.clientWidth + 1) {
+    if (current !== 3) return;
+    const b = el.getBoundingClientRect();
+    const bar = $('[data-actions]').getBoundingClientRect();
+    if (b.bottom > bar.top - 8) window.scrollBy({ top: b.bottom - bar.top + 24, behavior: reduced() ? 'auto' : 'smooth' });
+    return;
+  }
+  const left = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+  if (typeof strip.scrollTo === 'function') strip.scrollTo({ left: Math.max(0, left), behavior: reduced() ? 'auto' : 'smooth' });
+  else strip.scrollLeft = Math.max(0, left);
+}
+
+// the shot freezes on the monitor for a beat, stamped, before the head turns to the next scene
+let takeTimer = 0;
+function showTake(src, label) {
+  if (reduced() || current !== 3) return false;
+  const m = $('[data-monitor]');
+  const img = $('[data-take]');
+  img.src = src;
+  $('[data-take-label]').textContent = label;
+  m.classList.remove('is-take');
+  void m.offsetWidth;
+  m.classList.add('is-take');
+  clearTimeout(takeTimer);
+  takeTimer = setTimeout(() => m.classList.remove('is-take'), 1150);
+  return true;
 }
 
 function flash() {
@@ -332,6 +404,7 @@ function flash() {
 }
 
 async function setPhoto(angle, file) {
+  let took = false;
   const slot = $(`.scene[data-angle="${angle}"]`);
   const busy = $('.scene-busy', slot);
   busy.hidden = false;
@@ -352,6 +425,7 @@ async function setPhoto(angle, file) {
       slot.classList.add('is-landing');
     }
     flash();
+    took = showTake(photo.preview, `Сцена ${PHOTO_ANGLES.findIndex((a) => a.key === angle) + 1} · Знято`);
     if (guideView) guideView.pulse();
     capture('casting_photo_added', { angle, count: Object.keys(photos).length });
     photoNote = '';
@@ -360,7 +434,7 @@ async function setPhoto(angle, file) {
   } finally {
     busy.hidden = true;
     markStarted();
-    updateMonitor({ animate: true });
+    updateMonitor({ animate: true, delay: took ? 0.95 : 0 });
     refresh();
   }
 }
@@ -770,6 +844,8 @@ function next() {
     return;
   }
   renderSummary([]);
+  // once an episode passes, later episodes show their errors only when they are attempted, not because an earlier submit ran
+  fullAttempted = false;
   goTo(current + 1);
 }
 
@@ -854,6 +930,7 @@ async function showDone(values) {
   const front = photos.front?.preview;
   const img = $('[data-poster-img]');
   if (front) { img.src = front; img.hidden = false; }
+  $('[data-done-sheet]').innerHTML = PHOTO_ANGLES.map((a, i) => (photos[a.key]?.preview ? `<img src="${photos[a.key].preview}" alt="" style="--i:${i}">` : '')).join('');
   $('[data-credits]').innerHTML = CREDITS(name).map(([role, who, cls]) => `<div class="credit${cls ? ` ${cls}` : ''}">${role ? `<span class="credit-role">${esc(role)}</span>` : ''}${who ? `<span class="credit-name"${cls ? ' data-poster-name' : ''}>${esc(who)}</span>` : ''}</div>`).join('');
   await goTo(5);
   if (current !== 5) setView(5);
@@ -895,10 +972,11 @@ function wireForm() {
     if (e.target.name === 'country' && e.target.value !== 'UA') attemptedSteps.add(0);
     refresh();
   });
+  // Enter before the last episode means "next episode", never the browser's implicit submit of the whole form
   form.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || current > 3) return;
     const t = e.target;
-    if (t.tagName === 'INPUT' && !['checkbox', 'radio', 'file'].includes(t.type)) { e.preventDefault(); next(); }
+    if (t.tagName === 'INPUT' && t.type !== 'file') { e.preventDefault(); next(); }
   });
   $('[data-summary]').addEventListener('click', (e) => {
     const link = e.target.closest('[data-goto]');
@@ -908,11 +986,25 @@ function wireForm() {
   });
   $('[data-next]').addEventListener('click', next);
   $('[data-back]').addEventListener('click', () => { if (current > 0) goTo(current - 1); });
-  $('[data-start]').addEventListener('click', () => { markStarted(); goTo(0); });
+  $('[data-start]').addEventListener('click', () => { markStarted(); armBack(); goTo(0); });
+  window.addEventListener('popstate', onBack);
   $('[data-stories]').addEventListener('click', (e) => {
     const b = e.target.closest('[data-story]');
     if (b && !b.disabled) goTo(Number(b.dataset.story));
   });
+}
+
+/* phone Back (in-app browsers too) steps back one episode instead of leaving the page; one history entry at most */
+let backArmed = false;
+function armBack() {
+  if (backArmed || !window.history || typeof history.pushState !== 'function') return;
+  try { history.pushState({ casting: true }, ''); backArmed = true; } catch { /* sandboxed frames */ }
+}
+function onBack() {
+  if (!backArmed) return;
+  backArmed = false;
+  if (current === 5 || current === -1) return; // after sending, or on the opening: the next Back leaves
+  if (current > 0) { armBack(); goTo(current - 1); } else goTo(-1);
 }
 
 /* subtitle captions: each word gets its own index so CSS can bring them in one after another */

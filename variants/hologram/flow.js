@@ -31,19 +31,20 @@ export function nextEmptyAngle(angles, photos = {}) {
   return hit ? hit.key : null;
 }
 
-// Poses read as a mirror (the selfie view): yaw > 0 turns the nose to screen right, pitch < 0 lifts the chin.
-// profile_* follow the lib hint ("ліве плече до камери"), three_quarter_* follow "поверніть голову ліворуч".
+// Poses read as a mirror (the selfie view in a front camera): yaw > 0 turns the nose to screen right, pitch < 0 lifts the chin.
+// The applicant's own left is screen left in a mirror, so both left angles turn the nose to screen left
+// ("трохи ліворуч" 38 degrees, "повністю ліворуч" 86 degrees) and both right angles to screen right.
 const deg = (d) => (d * Math.PI) / 180;
 const POSES = {
   front: { yaw: 0, pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
   front_smile: { yaw: 0, pitch: 0, smile: 1, zoom: 1, shoulders: 0 },
   three_quarter_left: { yaw: deg(-38), pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
   three_quarter_right: { yaw: deg(38), pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
-  profile_left: { yaw: deg(84), pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
-  profile_right: { yaw: deg(-84), pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
+  profile_left: { yaw: deg(-86), pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
+  profile_right: { yaw: deg(86), pitch: 0, smile: 0, zoom: 1, shoulders: 0 },
   chin_up: { yaw: 0, pitch: deg(-22), smile: 0, zoom: 1, shoulders: 0 },
   chin_down: { yaw: 0, pitch: deg(20), smile: 0, zoom: 1, shoulders: 0 },
-  shoulders: { yaw: 0, pitch: 0, smile: 0, zoom: 0.62, shoulders: 1 },
+  shoulders: { yaw: 0, pitch: 0, smile: 0, zoom: 0.56, shoulders: 1 },
 };
 
 export function poseFor(key) {
@@ -65,8 +66,8 @@ const SHORT_HINTS = {
   front_smile: 'Природна усмішка',
   three_quarter_left: 'Трохи ліворуч',
   three_quarter_right: 'Трохи праворуч',
-  profile_left: 'Лівим плечем вперед',
-  profile_right: 'Правим плечем вперед',
+  profile_left: 'Повністю ліворуч',
+  profile_right: 'Повністю праворуч',
   chin_up: 'Підборіддя трохи вгору',
   chin_down: 'Підборіддя трохи вниз',
   shoulders: 'Голова і плечі',

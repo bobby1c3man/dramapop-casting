@@ -326,6 +326,65 @@ select.inp option { background: var(--ink2); color: var(--text); }
 .affix-at { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font: 800 20px/1 var(--fd); color: var(--lime); pointer-events: none; }
 .affix .inp { padding-left: 46px; }
 
+/* field boxes: the label and its input are one tap target, a sticker that lifts and tilts when it has focus */
+.fbox {
+  position: relative; display: grid; gap: 2px; min-height: 88px; padding: 12px 18px 8px; cursor: text;
+  background: var(--ink2); border: 2px solid var(--line-strong); border-radius: 20px;
+  transition: transform 0.45s var(--spring);
+}
+.field .fbox { font: inherit; }
+.flabel { font: 600 13px/1.3 var(--fd); color: var(--muted); letter-spacing: 0.02em; }
+.fbox .inp { min-height: 48px; padding: 4px 0; border: 0; border-radius: 0; background-color: transparent; font-size: 22px; }
+.fbox .inp:focus { box-shadow: none; outline: none; }
+.fbox::after {
+  content: ''; position: absolute; right: 20px; top: -10px; width: 48px; height: 18px; border-radius: 3px;
+  background: var(--lime); opacity: 0.92; transform: rotate(5deg) scale(0); transition: transform 0.45s var(--spring);
+}
+.fbox:focus-within { border-color: var(--lime); box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.22), 0 16px 36px rgba(198, 255, 61, 0.16); transform: rotate(-0.8deg) translateY(-2px); }
+.fbox:focus-within::after { transform: rotate(5deg) scale(1); }
+.fbox:focus-within .flabel { color: var(--lime); }
+.field[data-invalid] .fbox { border-color: var(--danger); }
+.fbox .affix { display: flex; align-items: center; gap: 4px; }
+.fbox .affix-at { position: static; transform: none; }
+.fbox .affix .inp { padding-left: 0; }
+.sel-row { display: flex; align-items: center; gap: 12px; }
+.ua { flex: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(#3f86d6 50%, #ffd23f 50%); box-shadow: 0 0 0 2px var(--ink2), 0 0 0 4px rgba(255, 255, 255, 0.28); }
+.fbox select.inp { padding-right: 36px; background-position: right 0 center; }
+.fbox-age { padding-right: 96px; }
+.fbox-age .inp-big { max-width: none; font-size: 40px; }
+.stamp {
+  position: absolute; right: 16px; top: 50%; width: 64px; height: 64px; margin-top: -32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--lime); color: var(--ink); font: 800 18px/1 var(--fd);
+  transform: rotate(-12deg); box-shadow: 0 0 0 4px var(--ink2), 0 0 0 6px var(--lime), 0 10px 28px rgba(198, 255, 61, 0.35);
+}
+.stamp.thud { animation: thud 0.6s var(--spring) both; }
+@keyframes thud { 0% { opacity: 0; transform: scale(2.6) rotate(-48deg); } 55% { opacity: 1; transform: scale(0.86) rotate(-6deg); } 100% { opacity: 1; transform: rotate(-12deg); } }
+
+/* the role card: a taped-on character card that fills in, answer by answer */
+.role {
+  position: relative; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; align-items: center;
+  padding: 8px 16px 8px 8px; border-radius: 22px; background: var(--ink); border: 2px solid var(--line-strong);
+  transform: rotate(-1.2deg); box-shadow: 0 18px 40px rgba(8, 5, 20, 0.55);
+  animation: roleIn 0.8s var(--spring) both;
+}
+.role::before { content: ''; position: absolute; top: -9px; left: 34px; width: 56px; height: 18px; border-radius: 3px; background: var(--pink); opacity: 0.92; transform: rotate(-6deg); }
+@keyframes roleIn { 0% { opacity: 0; transform: translateY(-30px) scale(0.7) rotate(-10deg); } 60% { opacity: 1; transform: scale(1.04, 0.96) rotate(1deg); } 100% { opacity: 1; transform: rotate(-1.2deg); } }
+.form[data-step="photos"] .role, .form[data-step="sign"] .role { display: none; }
+.role-pic { width: 68px; height: 80px; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #3a2a85, var(--ink2) 72%); }
+.role-k { display: flex; align-items: center; gap: 6px; font: 600 11px/1.3 var(--fd); color: var(--muted); letter-spacing: 0.03em; }
+.role-k .brand-mark { width: 16px; height: 16px; border-radius: 5px; }
+.role-k .brand-mark::after { left: 6px; top: 4px; border-left-width: 6px; border-top-width: 4px; border-bottom-width: 4px; }
+.role-name { margin: 4px 0 8px; font: 800 19px/1.2 var(--fd); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.role-name.is-empty { color: var(--muted); }
+.role-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.chip { display: inline-flex; align-items: center; min-height: 26px; max-width: 100%; padding: 4px 10px; border-radius: 999px; font: 800 12px/1.2 var(--fd); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-lime { background: var(--lime); }
+.chip-pink { background: var(--pink); }
+.chip-lav { background: var(--lav); display: block; }
+.chip-sw { padding: 3px 6px; background: var(--ink2); border: 1px solid var(--line-strong); }
+.chip.pop { animation: chipIn 0.6s var(--spring) both; }
+@keyframes chipIn { 0% { opacity: 0; transform: translateY(14px) scale(0.3) rotate(-18deg); } 60% { opacity: 1; transform: scale(1.15, 0.9) rotate(4deg); } 100% { opacity: 1; transform: none; } }
+
 /* choice tiles: gender, eye and hair colour as big swatches */
 .tiles { display: grid; gap: 8px; }
 .tiles-2 { grid-template-columns: 1fr 1fr; }
@@ -339,13 +398,33 @@ select.inp option { background: var(--ink2); color: var(--text); }
 }
 .tiles-2 .tile-face { min-height: 136px; font: 800 18px/1.2 var(--fd); }
 .tile-face .sw { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.25); }
+/* eyes as eyes: an almond with the iris colour, a pupil and a catch-light */
+.eye { display: grid; place-items: center; width: 40px; height: 40px; margin: 8px 0 4px; border-radius: 75% 0; transform: rotate(45deg); background: #f6f0ff; overflow: hidden; box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px rgba(255, 255, 255, 0.28); }
+.eye i { display: block; width: 25px; height: 25px; border-radius: 50%; transform: rotate(-45deg); }
+.eye-s { width: 17px; height: 17px; margin: 0 4px; box-shadow: none; }
+.eye-s i { width: 11px; height: 11px; }
+/* hair as a lock of hair (a rounded strip where masks are missing) */
+.lock { display: block; width: 36px; height: 52px; border-radius: 14px; }
+@supports ((-webkit-mask-image: url(#a)) or (mask-image: url(#a))) {
+  .lock {
+    border-radius: 0;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 52'%3E%3Cpath d='M22 1C9 6 4 17 10 27c5 8 4 15-5 23 15-1 25-10 22-22-2-8-4-15 3-24-3-2-5-3-8-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 52'%3E%3Cpath d='M22 1C9 6 4 17 10 27c5 8 4 15-5 23 15-1 25-10 22-22-2-8-4-15 3-24-3-2-5-3-8-3z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+.lock-s { width: 14px; height: 20px; margin: 0 2px; }
+.tiles-3 .tile-face { min-height: 112px; }
 .tile-face .gl { width: 48px; height: 48px; color: var(--lav); }
 .tile-tick {
   position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   background: var(--lime); color: var(--ink); transform: scale(0); transition: transform 0.45s var(--spring);
 }
 .tile-tick svg { width: 16px; height: 16px; }
-.tile input:checked + .tile-face { border-color: var(--lime); background: var(--ink3); animation: tilePop 0.6s var(--spring); }
+.tile input:checked + .tile-face { border-color: var(--lime); background: var(--ink3); animation: tilePop 0.6s var(--spring); box-shadow: 0 0 0 4px rgba(198, 255, 61, 0.2), 0 14px 30px rgba(198, 255, 61, 0.16); }
+/* gender: the chosen tile becomes a hot-pink sticker */
+.tiles-2 .tile input:checked + .tile-face { background: var(--pink); border-color: var(--pink); color: var(--ink); transform: rotate(-2deg); box-shadow: 0 8px 0 #b02a68, 0 18px 36px rgba(255, 77, 157, 0.35); }
+.tiles-2 .tile input:checked + .tile-face .gl { color: var(--ink); }
+.tiles-2 .tile input:checked + .tile-face .tile-tick { background: var(--ink); color: var(--lime); }
 .tile input:checked + .tile-face .tile-tick { transform: scale(1); }
 .tile input:focus-visible + .tile-face { outline: 3px solid var(--lime); outline-offset: 3px; }
 .tile:active .tile-face { transform: scale(0.94); }
@@ -353,9 +432,21 @@ select.inp option { background: var(--ink2); color: var(--text); }
 @keyframes tilePop { 0% { transform: scale(1); } 35% { transform: scale(1.1, 0.9) rotate(-2deg); } 60% { transform: scale(0.95, 1.06) rotate(1deg); } 100% { transform: none; } }
 
 /* photo session */
-.guide { display: grid; grid-template-columns: 132px 1fr; gap: 16px; align-items: center; }
-.guide-view { position: relative; height: 160px; border-radius: 20px; background: radial-gradient(circle at 50% 45%, #2b1f63, var(--ink) 75%); border: 1px solid var(--line); overflow: hidden; }
-.guide-cam { position: absolute; left: 8px; right: 8px; bottom: 6px; padding: 3px 4px; border-radius: 8px; background: rgba(15, 11, 36, 0.92); text-align: center; font-size: 12px; line-height: 1.25; font-weight: 700; color: var(--text); }
+.guide { display: grid; grid-template-columns: 148px 1fr; gap: 16px; align-items: center; }
+.guide-view { position: relative; height: 188px; border-radius: 20px; background: radial-gradient(circle at 50% 42%, #33246f, var(--ink) 75%); border: 1px solid var(--line); overflow: hidden; }
+/* the viewfinder: four lime corner brackets around the guide */
+.vf {
+  position: absolute; inset: 8px 8px 32px; pointer-events: none;
+  --c: var(--lime); --l: 18px; --t: 3px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) left top / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) right top / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--l) no-repeat;
+  animation: vfBreath 2.4s ease-in-out infinite;
+}
+@keyframes vfBreath { 50% { transform: scale(0.96); opacity: 0.75; } }
+.guide-cam { position: absolute; left: 8px; right: 8px; bottom: 6px; padding: 3px 4px; border-radius: 8px; background: rgba(15, 11, 36, 0.92); text-align: center; font: 700 12px/1.25 var(--fd); color: var(--lime); }
 .guide-copy { display: grid; gap: 4px; min-width: 0; }
 .guide-k { font: 800 13px/1.3 var(--fd); color: var(--lime); }
 .guide-t { font: 800 20px/1.2 var(--fd); }
@@ -363,7 +454,7 @@ select.inp option { background: var(--ink2); color: var(--text); }
 .guide-copy.swap { animation: guideSwap 0.6s var(--spring); }
 @keyframes guideSwap { 0% { opacity: 0; transform: translateY(12px) scale(0.92); } 100% { opacity: 1; transform: none; } }
 
-.count { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+.count { position: relative; display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
 .count-n { display: inline-block; font: 800 32px/1 var(--fd); color: var(--lime); font-variant-numeric: tabular-nums; }
 .count-n.bump { animation: bump 0.6s var(--spring); }
 .count-of { font: 600 15px/1.2 var(--fd); color: var(--text); }
@@ -507,6 +598,8 @@ select.inp option { background: var(--ink2); color: var(--text); }
   .stage-head .orbit-a { left: 10%; top: 30%; }
   .stage-head .orbit-b { right: 10%; top: 16%; }
   .stage-head .orbit-c { right: 14%; top: auto; bottom: 14%; }
+  /* during the photo session the stage is the guide: the floating pills step aside */
+  body[data-scene="photos"] .stage-head .orbit { visibility: hidden; }
   .stage-cap { padding: 0 32px 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .stage-k, .stage-t { display: inline-block; padding: 8px 14px; border-radius: 12px; font: 800 22px/1.2 var(--fd); }
   .stage-k { background: var(--lime); color: var(--ink); transform: rotate(-2deg); }
@@ -572,7 +665,7 @@ html.is-hidden *, html.is-hidden *::before, html.is-hidden *::after { animation-
     animation-duration: 0.001ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important; scroll-behavior: auto !important;
   }
-  .tape-in, .orbit, .live, .pose, .slot[data-current] .slot-tile::before, .btn-go.is-sending::before { animation: none !important; }
+  .tape-in, .orbit, .live, .pose, .vf, .slot[data-current] .slot-tile::before, .btn-go.is-sending::before { animation: none !important; }
   .bg-gl { transition: none; }
   .tips-tape { display: none; }
   .tips { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }

@@ -97,13 +97,30 @@
         <form class="form" id="casting-form" novalidate data-form-view hidden>
           <div class="summary" data-summary role="alert" hidden></div>
 
+          <!-- the role card: the applicant's answers become a character card, one sticker at a time (decorative; the fields hold the data) -->
+          <div class="role" data-role aria-hidden="true">
+            <div class="role-pic"><canvas class="head-canvas" data-head="role"></canvas></div>
+            <div class="role-body">
+              <p class="role-k"><span class="brand-mark"></span>Роль у DramaPop</p>
+              <p class="role-name" data-role-name>Твоє ім'я</p>
+              <ul class="role-chips">
+                <li class="chip chip-lime" data-chip="age" hidden></li>
+                <li class="chip chip-pink" data-chip="gender" hidden></li>
+                <li class="chip chip-sw" data-chip="eye_color" hidden><span class="eye eye-s"><i></i></span></li>
+                <li class="chip chip-sw" data-chip="hair_color" hidden><span class="lock lock-s"></span></li>
+                <li class="chip chip-lav" data-chip="instagram" hidden></li>
+              </ul>
+            </div>
+          </div>
+
           <div class="steps" data-steps>
             <section class="step" data-step="name" aria-labelledby="h-name" hidden>
               <h2 class="cap" id="h-name" tabindex="-1" data-cap>Як тебе *звати*?</h2>
               <div class="card">
                 <div class="field">
-                  <label for="f-name">Ім'я та прізвище</label>
-                  <input class="inp" id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="e-name">
+                  <label class="fbox" for="f-name"><span class="flabel">Ім'я та прізвище</span>
+                    <input class="inp" id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="e-name">
+                  </label>
                   <p class="error" id="e-name" data-error-for="name" hidden></p>
                 </div>
               </div>
@@ -113,14 +130,17 @@
               <h2 class="cap" id="h-age" tabindex="-1" data-cap>Скільки тобі *років*?</h2>
               <div class="card">
                 <div class="field">
-                  <label for="f-age">Вік</label>
-                  <input class="inp inp-big" id="f-age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="next" required aria-describedby="h-age-help e-age">
+                  <label class="fbox fbox-age" for="f-age"><span class="flabel">Вік</span>
+                    <input class="inp inp-big" id="f-age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="next" required aria-describedby="h-age-help e-age">
+                    <span class="stamp" data-age-stamp aria-hidden="true" hidden>18+</span>
+                  </label>
                   <p class="help" id="h-age-help">Лише 18+</p>
                   <p class="error" id="e-age" data-error-for="age" hidden></p>
                 </div>
                 <div class="field">
-                  <label for="f-country">Країна проживання</label>
-                  <select class="inp" id="f-country" name="country" required aria-describedby="h-country e-country" data-options="country"></select>
+                  <label class="fbox" for="f-country"><span class="flabel">Країна проживання</span>
+                    <span class="sel-row"><span class="ua" aria-hidden="true"></span><select class="inp" id="f-country" name="country" required aria-describedby="h-country e-country" data-options="country"></select></span>
+                  </label>
                   <p class="help" id="h-country">Лише Україна</p>
                   <p class="error" id="e-country" data-error-for="country" hidden></p>
                 </div>
@@ -164,16 +184,16 @@
               <h2 class="cap" id="h-contacts" tabindex="-1" data-cap>Де тебе *знайти*?</h2>
               <div class="card">
                 <div class="field">
-                  <label for="f-instagram">Instagram</label>
-                  <div class="affix"><span class="affix-at" aria-hidden="true">@</span>
-                    <input class="inp" id="f-instagram" name="instagram" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-instagram e-instagram">
-                  </div>
+                  <label class="fbox" for="f-instagram"><span class="flabel">Instagram</span>
+                    <span class="affix"><span class="affix-at" aria-hidden="true">@</span><input class="inp" id="f-instagram" name="instagram" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-instagram e-instagram"></span>
+                  </label>
                   <p class="help" id="h-instagram">Нік або посилання, відкритий профіль</p>
                   <p class="error" id="e-instagram" data-error-for="instagram" hidden></p>
                 </div>
                 <div class="field">
-                  <label for="f-email">Пошта</label>
-                  <input class="inp" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-email e-email">
+                  <label class="fbox" for="f-email"><span class="flabel">Пошта</span>
+                    <input class="inp" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-email e-email">
+                  </label>
                   <p class="help" id="h-email">Сюди напишемо обраним</p>
                   <p class="error" id="e-email" data-error-for="email" hidden></p>
                 </div>
@@ -187,7 +207,8 @@
                 <div class="guide">
                   <div class="guide-view">
                     <canvas class="head-canvas" data-head="guide" aria-hidden="true"></canvas>
-                    <span class="guide-cam">Як бачить камера</span>
+                    <span class="vf" aria-hidden="true"></span>
+                    <span class="guide-cam">Як у селфі</span>
                   </div>
                   <div class="guide-copy" aria-live="polite">
                     <p class="guide-k" data-guide-k>Ракурс 1 з 9</p>

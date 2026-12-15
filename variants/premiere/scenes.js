@@ -26,8 +26,8 @@ export const SHORT_HINTS = {
   front_smile: 'Природна усмішка',
   three_quarter_left: 'Трохи ліворуч',
   three_quarter_right: 'Трохи праворуч',
-  profile_left: 'Ліве плече вперед',
-  profile_right: 'Праве плече вперед',
+  profile_left: 'Повністю ліворуч',
+  profile_right: 'Повністю праворуч',
   chin_up: 'Голову трохи вгору',
   chin_down: 'Голову трохи вниз',
   shoulders: 'Голова і плечі',
@@ -44,22 +44,34 @@ export function nextEmptyAngle(keys, photos, after) {
 }
 
 /*
- * Poses read as a selfie preview (a mirror): a negative yaw turns the nose to the left of the screen.
- * yaw/pitch turn the head, body turns the shoulders, smile bends the mouth, zoom frames the shot.
- * "Profile left" follows its own hint (left shoulder to the camera), so the face looks to the screen's right.
+ * The guide is the applicant's own mirror image, as a front (selfie) camera shows it. Left and right are the
+ * applicant's own: turning the head to their left turns the nose to the left of the screen, so both left angles
+ * turn the same way (a negative yaw), the profile further. yaw/pitch turn the head, body turns the shoulders a little,
+ * smile bends the mouth, zoom frames the shot.
  */
 const BASE = { yaw: 0, pitch: 0, body: 0, smile: 0, zoom: 1 };
 export const POSES = {
   front: { ...BASE },
   front_smile: { ...BASE, smile: 1 },
-  three_quarter_left: { ...BASE, yaw: -0.62 },
-  three_quarter_right: { ...BASE, yaw: 0.62 },
-  profile_left: { ...BASE, yaw: 1.45, body: 1.2 },
-  profile_right: { ...BASE, yaw: -1.45, body: -1.2 },
-  chin_up: { ...BASE, pitch: 0.34 },
-  chin_down: { ...BASE, pitch: -0.3 },
+  three_quarter_left: { ...BASE, yaw: -0.68, body: -0.12 },
+  three_quarter_right: { ...BASE, yaw: 0.68, body: 0.12 },
+  profile_left: { ...BASE, yaw: -1.5, body: -0.3 },
+  profile_right: { ...BASE, yaw: 1.5, body: 0.3 },
+  chin_up: { ...BASE, pitch: 0.36 },
+  chin_down: { ...BASE, pitch: -0.32 },
   shoulders: { ...BASE, zoom: 0.62 },
 };
+
+/* which way the cue arrow in the viewfinder points for an angle: the same way the guide turns */
+export function cueFor(key) {
+  const p = POSES[key];
+  if (!p) return null;
+  if (p.yaw < -0.1) return 'left';
+  if (p.yaw > 0.1) return 'right';
+  if (p.pitch > 0.1) return 'up';
+  if (p.pitch < -0.1) return 'down';
+  return null;
+}
 
 export function mixPose(a, b, t) {
   const out = {};

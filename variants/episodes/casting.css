@@ -87,9 +87,11 @@ body[data-view='intro'] .top::after { display: none; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
 .brand-mark { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #ff4d9d, #8251ec); box-shadow: 0 0 18px rgba(255, 77, 157, 0.45); position: relative; }
 .brand-mark::after { content: ''; position: absolute; left: 10px; top: 8px; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
-.top-tag { font-family: var(--display); text-transform: uppercase; letter-spacing: 0.12em; font-size: 14px; font-weight: 500; color: var(--muted); }
+.top-tag { min-width: 9.5em; text-align: right; font-family: var(--display); text-transform: uppercase; letter-spacing: 0.12em; font-size: 14px; font-weight: 500; color: var(--muted); }
 .stories { max-width: 1200px; margin: 0 auto; }
-body[data-view='intro'] .stories { visibility: hidden; height: 8px; overflow: hidden; }
+/* the header keeps one height on every view, so the first cut shifts nothing; the opening slides up under the hidden bars instead */
+body[data-view='intro'] .stories { visibility: hidden; }
+.intro { margin-top: -36px; }
 .stories-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .story { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; margin: 0; border: 0; background: none; }
 .story:disabled { cursor: default; }
@@ -104,7 +106,7 @@ body[data-view='intro'] .stories { visibility: hidden; height: 8px; overflow: hi
 @keyframes shimmer { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
 
 /* ---------- layout ---------- */
-.main { position: relative; z-index: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.main { position: relative; z-index: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; display: flow-root; } /* flow-root: the opening's negative margin must not move main itself */
 
 /* ---------- buttons ---------- */
 .btn {
@@ -158,7 +160,7 @@ body[data-view='intro'] .stories { visibility: hidden; height: 8px; overflow: hi
   position: relative; width: 100%; height: clamp(220px, 34vh, 360px); border-radius: 24px; overflow: hidden;
   background: radial-gradient(circle at 50% 45%, rgba(130, 81, 236, 0.32), rgba(18, 13, 25, 0.4) 55%, rgba(18, 13, 25, 0) 75%);
 }
-.hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 96%); mask-image: linear-gradient(to bottom, #000 62%, transparent 96%); }
 .hero-bars { position: absolute; top: 12px; left: 16px; right: 16px; z-index: 2; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .hero-bars i { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.25); overflow: hidden; position: relative; }
 .hero-bars i:first-child::after { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 100%; background: linear-gradient(90deg, #ff4d9d, #ffd166); transform-origin: left; animation: bar-fill 6s linear infinite; }
@@ -352,6 +354,22 @@ select option { background: #1d1727; color: #f6f3fb; }
 .monitor-scene { font-family: var(--display); text-transform: uppercase; font-weight: 600; font-size: 20px; line-height: 1.15; color: #fff; background: rgba(6, 4, 9, 0.82); padding: 2px 8px; border-radius: 4px; }
 .monitor-hint { font-size: 15px; line-height: 1.55; }
 .monitor.pulse .monitor-scene { animation: pop 0.5s var(--ease-out); }
+/* the take: the new photo freezes on the monitor with a stamp, then the head comes back for the next scene */
+.take { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; opacity: 0; pointer-events: none; background: #09060d; }
+.take-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.take-label {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-6deg); white-space: nowrap;
+  padding: 2px 12px; border-radius: 6px; background: var(--gold); color: #140f1c;
+  font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase;
+  box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.6);
+}
+.monitor.is-take .take { animation: take 1.15s var(--ease-out) both; }
+.monitor.is-take .take-label { animation: take-stamp 0.5s var(--ease-out) 0.2s both; }
+@keyframes take { 0% { opacity: 0; transform: scale(1.08); filter: brightness(2.2) blur(6px); } 14% { opacity: 1; } 55% { transform: none; filter: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(0.96); filter: none; } }
+@keyframes take-stamp { 0% { transform: translate(-50%, -50%) scale(2.2) rotate(-14deg); opacity: 0; } 70% { transform: translate(-50%, -50%) scale(0.92) rotate(-6deg); opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(-6deg); } }
+.monitor .corner, .monitor-rec, .monitor-count, .monitor-sub, .monitor-progress { z-index: 2; }
+.monitor-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.12); }
+.monitor-progress > span { display: block; height: 100%; background: linear-gradient(90deg, #ff4d9d, #ffd166); transform-origin: left center; transform: scaleX(var(--done, 0)); transition: transform 0.6s var(--ease-out); }
 @keyframes pop { 0% { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.05); } 100% { transform: none; opacity: 1; } }
 
 /* shooting tips: six chips, each with a drawn icon */
@@ -379,13 +397,14 @@ select option { background: #1d1727; color: #f6f3fb; }
 
 .scenes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .scene { position: relative; }
+.scene:not([data-current]):not([data-filled]) .scene-thumb { opacity: 0.5; }
 .scene-tile {
   position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; cursor: pointer;
   background: radial-gradient(circle at 50% 38%, #2a1f3a, #15101d 70%); border: 1px solid var(--line-strong);
   -webkit-tap-highlight-color: transparent;
 }
 @supports not (aspect-ratio: 3 / 4) { .scene-tile { height: 0; padding-bottom: 133%; } }
-.scene-thumb { position: absolute; top: 4%; left: 50%; width: 86%; transform: translateX(-50%); opacity: 0.9; }
+.scene-thumb { position: absolute; top: 2%; left: 50%; width: 92%; aspect-ratio: 3 / 4; transform: translateX(-50%); opacity: 0.95; }
 .scene-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .scene-num { position: absolute; top: 8px; left: 8px; font-family: var(--display); font-size: 13px; letter-spacing: 0.08em; font-weight: 600; color: #fff; background: rgba(6, 4, 9, 0.78); padding: 0 6px; border-radius: 4px; line-height: 1.6; }
 .scene-cap {
@@ -511,7 +530,7 @@ select option { background: #1d1727; color: #f6f3fb; }
 }
 @supports not (aspect-ratio: 2 / 3) { .poster { height: 480px; } }
 @keyframes poster-in { from { transform: translateY(40px) scale(0.92) rotate(-3deg); opacity: 0; filter: brightness(3) blur(6px); } to { transform: none; opacity: 1; filter: none; } }
-.poster-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(0.9); }
+.poster-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: grayscale(1) contrast(1.15) brightness(0.9); }
 .poster-tint {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0;
   background: linear-gradient(to bottom, rgba(6, 4, 9, 0.85) 0%, rgba(6, 4, 9, 0) 22%, rgba(6, 4, 9, 0) 38%, rgba(6, 4, 9, 0.9) 52%, rgba(6, 4, 9, 0.96) 66%),
@@ -534,6 +553,11 @@ select option { background: #1d1727; color: #f6f3fb; }
 .done .lede { font-size: 17px; animation: sub-in 0.6s var(--ease-out) both 0.8s; }
 .done .lede strong { color: var(--gold); overflow-wrap: anywhere; }
 .chip-mail { justify-self: start; color: var(--muted); font-weight: 600; animation: sub-in 0.6s var(--ease-out) both 1s; }
+/* the nine takes as a contact sheet under the title */
+.done-sheet { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 420px; }
+.done-sheet:empty { display: none; }
+.done-sheet img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); animation: deal 0.6s var(--ease-out) both; animation-delay: calc(1.3s + var(--i, 0) * 70ms); }
+@supports not (aspect-ratio: 3 / 4) { .done-sheet img { height: 48px; } }
 .credit { display: grid; gap: 2px; }
 .credit-role { font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
 .credit-name { font-family: var(--display); font-size: 24px; font-weight: 600; text-transform: uppercase; }
@@ -561,6 +585,25 @@ select option { background: #1d1727; color: #f6f3fb; }
 /* debug */
 .debug { position: fixed; left: 8px; right: 8px; bottom: 96px; z-index: 90; max-height: 40vh; overflow: auto; padding: 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.88); color: #9effa8; font: 12px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
 
+/* ---------- phone photo step: the guide and the current scene share the first screen ---------- */
+@media (max-width: 959px) {
+  .ep-photos { gap: 12px; padding-top: 4px; }
+  .ep-photos .ep-head { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; row-gap: 8px; }
+  .ep-photos .ep-no { font-size: 36px; }
+  .ep-photos .ep-no > span { font-size: 13px; }
+  .ep-photos .ep-title { font-size: 30px; }
+  .ep-photos .caption { display: none; }
+  .ep-photos .monitor { grid-column: 1 / -1; margin-top: 0; max-width: none; aspect-ratio: auto; height: clamp(232px, 40vh, 340px); height: clamp(232px, 40svh, 340px); padding-bottom: 0; }
+  .ep-photos .ep-body { gap: 12px; }
+  /* one swipeable row of scenes; the current one slides into view */
+  .scenes {
+    display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin: 0 -16px; padding: 4px 16px;
+  }
+  .scenes::-webkit-scrollbar { display: none; }
+  .scene { flex: none; width: 104px; scroll-snap-align: center; }
+}
+
 /* ---------- desktop: a two-column stage ---------- */
 @media (min-width: 960px) {
   :root { --head-h: 108px; }
@@ -584,6 +627,7 @@ select option { background: #1d1727; color: #f6f3fb; }
   }
   @supports not (aspect-ratio: 9 / 16) { .hero-frame { height: 676px; } }
   .hero-frame .corner { display: none; }
+  .hero-canvas { -webkit-mask-image: none; mask-image: none; }
   .hero-bars { top: 20px; left: 24px; right: 24px; }
   .hero-tag { top: 36px; right: 24px; font-size: 13px; }
   .intro-cta { position: static; padding: 8px 0 0; background: none; max-width: 420px; align-self: start; }
@@ -596,11 +640,16 @@ select option { background: #1d1727; color: #f6f3fb; }
   .ep-body { padding: 32px; border-radius: 28px; background: rgba(29, 23, 39, 0.72); border: 1px solid var(--line); box-shadow: 0 40px 100px -40px rgba(0, 0, 0, 0.8); }
   .swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .monitor { max-width: 480px; aspect-ratio: 1 / 1; }
+  .ep-photos .ep-no { font-size: 80px; }
+  .ep-photos .ep-title { font-size: 56px; }
+  .ep-photos .monitor { width: min(480px, calc(100vh - 380px)); min-width: 340px; }
+  .ep-photos .ep-body { gap: 16px; }
   .summary, .actions { width: 520px; margin-left: auto; }
   .actions { padding-left: 0; padding-right: 0; }
-  .done { grid-template-columns: 420px minmax(0, 1fr); column-gap: 64px; align-items: center; margin: 0 -32px; padding: 32px 32px 64px; }
+  .done { grid-template-columns: 420px minmax(0, 520px); justify-content: center; column-gap: 80px; align-items: center; margin: 0 -32px; padding: 32px 32px 64px; }
   .tips { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; -webkit-mask-image: none; mask-image: none; }
-  .poster { width: 380px; }
+  .poster { width: 400px; }
+  .done-sheet { max-width: 520px; }
   .done-title { font-size: 88px; }
   .cut-title { font-size: 96px; }
   .debug { left: auto; width: 420px; }

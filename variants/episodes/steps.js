@@ -1,4 +1,4 @@
-// Pure episode logic for the Episodes casting variant: which fields live in which episode, per-episode errors, progress and recap names
+// Pure episode logic for the Episodes casting variant: which fields live in which episode, per-episode errors, progress, recap names and the short angle hints
 import { PHOTO_ANGLES } from '../../lib/casting.js';
 
 export const EPISODES = [
@@ -41,3 +41,16 @@ export function stepProgress(errors, index, photoCount = 0) {
 export function firstName(name) {
   return String(name ?? '').trim().split(/\s+/)[0] || '';
 }
+
+// on-screen angle hints, three words at most, with the same direction words as lib's long hints (left and right are the applicant's own)
+export const SHORT_HINTS = {
+  front: 'Прямо в камеру',
+  front_smile: 'Усміхніться',
+  three_quarter_left: 'Трохи ліворуч',
+  three_quarter_right: 'Трохи праворуч',
+  profile_left: 'Повністю ліворуч',
+  profile_right: 'Повністю праворуч',
+  chin_up: 'Голову трохи вгору',
+  chin_down: 'Голову трохи вниз',
+  shoulders: 'Голова і плечі',
+};

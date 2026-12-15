@@ -47,21 +47,23 @@ export const HINTS = {
   front_smile: 'Природна усмішка',
   three_quarter_left: 'Трохи ліворуч',
   three_quarter_right: 'Трохи праворуч',
-  profile_left: 'Повністю боком',
-  profile_right: 'Повністю боком',
-  chin_up: 'Голова трохи вгору',
-  chin_down: 'Голова трохи вниз',
+  profile_left: 'Повністю ліворуч',
+  profile_right: 'Повністю праворуч',
+  chin_up: 'Голова трохи піднята',
+  chin_down: 'Голова трохи опущена',
   shoulders: 'Голова і плечі',
 };
 
 export const wordCount = (text) => String(text ?? '').trim().split(/\s+/).filter(Boolean).length;
 
-/* guide poses as the camera sees the head: yaw > 0 turns the nose to the viewer's right, pitch > 0 lifts the chin */
+/* guide poses as the applicant sees themself in a front (selfie, mirrored) camera: their own left is the screen's left.
+   yaw < 0 turns the nose to the screen's left (the applicant's left), yaw > 0 to the right; pitch > 0 lifts the chin.
+   Three quarters and the profile on one side turn the same way, the profile further. */
 export const POSES = {
   front: { yaw: 0, pitch: 0, smile: 0, zoom: 1 },
   front_smile: { yaw: 0, pitch: 0, smile: 1, zoom: 1 },
-  three_quarter_left: { yaw: 38, pitch: 0, smile: 0, zoom: 1 },
-  three_quarter_right: { yaw: -38, pitch: 0, smile: 0, zoom: 1 },
+  three_quarter_left: { yaw: -40, pitch: 0, smile: 0, zoom: 1 },
+  three_quarter_right: { yaw: 40, pitch: 0, smile: 0, zoom: 1 },
   profile_left: { yaw: -88, pitch: 0, smile: 0, zoom: 1 },
   profile_right: { yaw: 88, pitch: 0, smile: 0, zoom: 1 },
   chin_up: { yaw: 0, pitch: 22, smile: 0, zoom: 1 },

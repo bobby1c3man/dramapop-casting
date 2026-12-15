@@ -78,6 +78,8 @@ async function startTracking() {
 /* holographic heads */
 const heroHead = new HoloHead($('[data-hero-mesh]'), { mode: 'hero', reduced });
 const stageHead = new HoloHead($('[data-stage-mesh]'), { mode: 'stage', reduced });
+let cardInput = null;
+let shownAngle = null;
 const miniHeads = [];
 document.addEventListener('visibilitychange', () => {
   document.documentElement.toggleAttribute('data-paused', document.hidden);
@@ -133,7 +135,7 @@ function ensureMinis() {
   if (miniHeads.length) return;
   for (const slot of $$('.slot')) {
     const canvas = $('.slot-mini', slot);
-    const head = new HoloHead(canvas, { mode: 'mini', reduced: true, pose: poseFor(slot.dataset.angle), lineScale: 1.3 });
+    const head = new HoloHead(canvas, { mode: 'mini', reduced: true, pose: poseFor(slot.dataset.angle), lineScale: 1.3, cue: true });
     head.sweepAt = -1e9;
     head.kick();
     miniHeads.push(head);
@@ -199,6 +201,7 @@ async function setPhoto(angle, file) {
     const strip = $(`[data-strip="${angle}"]`);
     if (strip) { strip.style.backgroundImage = `url("${photo.preview}")`; strip.dataset.on = ''; }
     replay(slot, 'landed');
+    syncCoverage();
     landOnStage(photo.preview);
     if (navigator.vibrate && !reduced) { try { navigator.vibrate(12); } catch { /* ignore */ } }
     capture('casting_photo_added', { angle, count: Object.keys(photos).length });
@@ -284,11 +287,17 @@ function landOnStage(src) {
 
 function angleIndex(key) { return PHOTO_ANGLES.findIndex((a) => a.key === key); }
 
+/* the scanned parts of the head light up as photos land */
+function syncCoverage() { stageHead.setCoverage(PHOTO_ANGLES.filter((a) => photos[a.key]).map((a) => poseFor(a.key))); }
+
+/* each new angle is demonstrated: the guide turns from the front into the pose, with an arrow showing the way */
 function showAngle(key) {
   const i = angleIndex(key);
   if (i < 0) return;
   const a = PHOTO_ANGLES[i];
-  stageHead.setPose({ ...poseFor(key), roll: 0 });
+  const fresh = key !== shownAngle;
+  shownAngle = key;
+  stageHead.setPose({ ...poseFor(key), roll: 0 }, { sweep: fresh, from: fresh ? poseFor('front') : null });
   setCaption(`Ракурс ${i + 1} з 9`, a.label, shortHint(key));
 }
 
@@ -580,6 +589,8 @@ function updateActions() {
 
 function updateStage() {
   $('[data-stage-code]').textContent = ['ПРОФІЛЬ', 'ЦИФРОВИЙ ДВІЙНИК', 'СКАН ОБЛИЧЧЯ', 'ПІДПИС'][current - 1];
+  stageHead.setCue(current === 3);
+  if (current !== 3) shownAngle = null;
   if (current === 1 || current === 2) {
     stageHead.setSway(true);
     stageHead.setPose({ ...poseFor('front'), yaw: current === 2 ? 0.3 : 0 });
@@ -687,7 +698,7 @@ async function submit(e) {
   }
 }
 
-/* success: the nine photos assemble into a rotating holographic character card */
+/* success: the nine photos assemble into a holographic character card: a thick foil slab over a light projector */
 function showDone(values) {
   setSending(false);
   $('[data-sending]').hidden = true;
@@ -698,36 +709,39 @@ function showDone(values) {
   $('[data-done-email]').textContent = values.email;
   $('[data-card-name]').textContent = firstName(values.name);
   $('[data-card-id]').textContent = candidateId(Date.now());
-  const mosaic = $('[data-card-mosaic]');
-  mosaic.innerHTML = PHOTO_ANGLES.map((a) => `<span class="card-tile"><img alt="" src="${photos[a.key]?.preview || ''}"></span>`).join('');
+  $('[data-card-hero]').src = photos.front?.preview || '';
+  $('[data-card-strip]').innerHTML = PHOTO_ANGLES.slice(1).map((a) => `<span class="card-tile"><img alt="" src="${photos[a.key]?.preview || ''}"></span>`).join('');
   done.hidden = false;
   const root = document.documentElement;
   root.style.scrollBehavior = 'auto';
   window.scrollTo(0, 0);
   root.style.scrollBehavior = '';
   done.focus({ preventScroll: true });
+  // the back of the card carries the digital twin, drawn once
+  try { new HoloHead($('[data-card-head]'), { mode: 'mini', reduced: true, pose: { ...poseFor('front'), yaw: -0.5 }, lineScale: 1.2 }); } catch { /* decoration only */ }
   if (reduced) return;
   done.dataset.reveal = '';
   const scene = $('[data-card-scene]');
-  const card = $('[data-holo-card]');
-  const tiles = $$('.card-tile', mosaic);
+  const spin = $('[data-card-spin]');
+  if (typeof spin.animate !== 'function') { startCardMotion(scene); return; }
   const ease = 'cubic-bezier(0.16, 1, 0.3, 1)';
-  if (typeof card.animate !== 'function') { scene.dataset.swing = ''; return; }
-  tiles.forEach((tile, i) => {
+  spin.animate([{ opacity: 0, transform: 'translate3d(0, 40px, 0) scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: ease, fill: 'backwards' });
+  const pieces = [$('.card-portrait', scene), ...$$('.card-tile', scene)];
+  pieces.forEach((el, i) => {
     const a = Math.random() * Math.PI * 2;
-    const r = 160 + Math.random() * 140;
-    tile.animate([
-      { transform: `translate3d(${Math.cos(a) * r}px, ${Math.sin(a) * r}px, 0) rotate(${(Math.random() * 80 - 40).toFixed(0)}deg) scale(0.4)`, opacity: 0 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 900, delay: 250 + i * 90, easing: ease, fill: 'both' });
+    const r = 170 + Math.random() * 150;
+    const z = i === 0 ? ' translateZ(22px)' : '';
+    el.animate([
+      { transform: `translate3d(${(Math.cos(a) * r).toFixed(0)}px, ${(Math.sin(a) * r).toFixed(0)}px, 0) rotate(${(Math.random() * 80 - 40).toFixed(0)}deg) scale(${i === 0 ? 0.6 : 0.4})${z}`, opacity: 0 },
+      { transform: z.trim() || 'none', opacity: 1 },
+    ], { duration: 900, delay: 300 + i * 90, easing: ease, fill: 'backwards' });
   });
-  const assembled = 250 + tiles.length * 90 + 700;
+  const assembled = 300 + pieces.length * 90 + 650;
   setTimeout(() => {
     burst(scene);
-    const spin = card.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(360deg)' }], { duration: 1500, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-    spin.onfinish = () => { scene.dataset.swing = ''; };
+    const turn = spin.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(360deg)' }], { duration: 1500, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+    turn.onfinish = () => startCardMotion(scene);
   }, assembled);
-  wireCardTilt(scene, card);
 }
 
 function burst(scene) {
@@ -748,19 +762,37 @@ function burst(scene) {
   }
 }
 
-function wireCardTilt(scene, card) {
-  let idle = 0;
+/* the card's idle swing and its response to the pointer or device tilt: one rAF loop writing --tx and --ty,
+   which turn the slab and slide its foil, glare and sparkle; it stops when the tab is hidden or the card is offscreen */
+function startCardMotion(scene) {
+  if (reduced) return;
+  let tx = -0.55; let ty = 0.22; let gx = 0; let gy = 0; let lastInput = -1e9; let raf = 0; let visible = true; let lastDraw = 0;
+  const t0 = performance.now();
+  const gap = matchMedia('(pointer: coarse)').matches ? 30 : 0;
+  const frame = (now) => {
+    raf = 0;
+    if (!visible || document.hidden || reduced) return;
+    if (now - lastDraw >= gap) {
+      const t = (now - t0) / 1000;
+      const idle = now - lastInput > 1800;
+      const wx = idle ? Math.sin(t * 0.5) * 0.8 : gx;
+      const wy = idle ? 0.15 + Math.sin(t * 0.77) * 0.2 : gy;
+      tx += (wx - tx) * 0.09; ty += (wy - ty) * 0.09;
+      scene.style.setProperty('--tx', tx.toFixed(3));
+      scene.style.setProperty('--ty', ty.toFixed(3));
+      lastDraw = now;
+    }
+    raf = requestAnimationFrame(frame);
+  };
+  const kick = () => { if (!raf && visible && !document.hidden && !reduced) raf = requestAnimationFrame(frame); };
+  cardInput = (x, y) => { gx = clamp(x, -1, 1); gy = clamp(y, -1, 1); lastInput = performance.now(); kick(); };
   scene.addEventListener('pointermove', (e) => {
-    if (reduced) return;
     const r = scene.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    delete scene.dataset.swing;
-    card.style.setProperty('--ry', `${(px * 40).toFixed(1)}deg`);
-    card.style.setProperty('--rx', `${(-py * 30).toFixed(1)}deg`);
-    clearTimeout(idle);
-    idle = setTimeout(() => { card.style.removeProperty('--rx'); card.style.removeProperty('--ry'); scene.dataset.swing = ''; }, 1600);
+    cardInput(((e.clientX - r.left) / r.width - 0.5) * 2.4, ((e.clientY - r.top) / r.height - 0.5) * 2.2);
   });
+  if (typeof IntersectionObserver === 'function') new IntersectionObserver((en) => { visible = en[en.length - 1].isIntersecting; kick(); }).observe(scene);
+  document.addEventListener('visibilitychange', kick);
+  kick();
 }
 
 /* device tilt on Android (no permission prompt); iOS needs a prompt, so it is skipped there */
@@ -781,13 +813,7 @@ function wireOrientation() {
         slots.style.setProperty('--ry', `${(gx * 0.4).toFixed(1)}deg`);
         slots.style.setProperty('--rx', `${(-gy * 0.3).toFixed(1)}deg`);
       }
-      const done = $('[data-done]');
-      if (!done.hidden) {
-        const card = $('[data-holo-card]');
-        delete $('[data-card-scene]').dataset.swing;
-        card.style.setProperty('--ry', `${(gx * 0.9).toFixed(1)}deg`);
-        card.style.setProperty('--rx', `${(-gy * 0.6).toFixed(1)}deg`);
-      }
+      if (!$('[data-done]').hidden && cardInput) cardInput(gx / 25, gy / 25);
     });
   });
 }
@@ -836,6 +862,7 @@ const loopWatch = typeof IntersectionObserver === 'function'
 fillOptions();
 renderSlots();
 if (loopWatch) for (const el of $$('.top, .scanner, .hero-title, .btn-foil, .card-scene, .done-title, .slot')) loopWatch.observe(el);
+syncCoverage();
 wirePhotos();
 wireSignature();
 wireForm();

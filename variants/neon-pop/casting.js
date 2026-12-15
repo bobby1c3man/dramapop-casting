@@ -86,7 +86,7 @@ async function startVisuals() {
     const [{ HeadGuide, drawMiniHead }, { startBackground }] = await Promise.all([import('./assets/head.js'), import('./assets/bg.js')]);
     fx.bg = startBackground($('[data-bg]'), { reduced: reduced() });
     const cycle = ANGLE_KEYS.map((k) => POSES[k]);
-    for (const c of $$('[data-head]')) fx.heads[c.dataset.head] = new HeadGuide(c, { reduced: reduced(), poses: cycle });
+    for (const c of $$('[data-head]')) fx.heads[c.dataset.head] = new HeadGuide(c, { reduced: reduced(), poses: cycle, mini: c.dataset.head === 'role', lift: c.dataset.head === 'intro' ? 0.07 : 0 });
     fx.mini = drawMiniHead;
     drawMiniHeads();
     applyScene(currentScene());
@@ -137,7 +137,12 @@ const HAIR_SW = {
   blonde: 'linear-gradient(160deg,#f6e2a6,#c9a45c)', red: 'linear-gradient(160deg,#e0683a,#8e2f16)', gray: 'linear-gradient(160deg,#e3e3ea,#8d8d96)',
 };
 const RAINBOW = 'conic-gradient(#ff4d9d,#ff8a3d,#c6ff3d,#3f86d6,#8251ec,#ff4d9d)';
-const eyeBg = (v) => (EYE_SW[v] ? `radial-gradient(circle,#0b0710 0 26%,${EYE_SW[v]} 28% 68%,#1a1020 70%)` : RAINBOW);
+/* an iris: pupil, colour ring with a darker rim, a catch-light */
+const eyeBg = (v) => (EYE_SW[v]
+  ? `radial-gradient(circle at 36% 34%,#fff 0 9%,transparent 10%),radial-gradient(circle,#0b0710 0 30%,${EYE_SW[v]} 32% 74%,#1a1020 78%)`
+  : `radial-gradient(circle at 36% 34%,#fff 0 9%,transparent 10%),radial-gradient(circle,#0b0710 0 30%,transparent 32%),${RAINBOW}`);
+const eyeVisual = (v) => `<span class="eye" aria-hidden="true"><i style="background:${eyeBg(v)}"></i></span>`;
+const hairVisual = (v) => `<span class="lock" style="background:${HAIR_SW[v] || RAINBOW}" aria-hidden="true"></span>`;
 const GLYPH = {
   female: '<svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="18" r="11" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 29v14M17 37h14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>',
   male: '<svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="28" r="11" fill="none" stroke="currentColor" stroke-width="4"/><path d="M28 20l12-12M30 8h10v10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -151,8 +156,8 @@ function fillOptions() {
   const country = $('[data-options="country"]');
   country.innerHTML = COUNTRIES.map((o) => `<option value="${esc(o.value)}"${o.value === 'UA' ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
   $('[data-options="gender"]').innerHTML = GENDERS.map((o) => tile('gender', o, GLYPH[o.value] || '')).join('');
-  $('[data-options="eye_color"]').innerHTML = EYE_COLORS.map((o) => tile('eye_color', o, `<span class="sw" style="background:${eyeBg(o.value)}" aria-hidden="true"></span>`)).join('');
-  $('[data-options="hair_color"]').innerHTML = HAIR_COLORS.map((o) => tile('hair_color', o, `<span class="sw" style="background:${HAIR_SW[o.value] || RAINBOW}" aria-hidden="true"></span>`)).join('');
+  $('[data-options="eye_color"]').innerHTML = EYE_COLORS.map((o) => tile('eye_color', o, eyeVisual(o.value))).join('');
+  $('[data-options="hair_color"]').innerHTML = HAIR_COLORS.map((o) => tile('hair_color', o, hairVisual(o.value))).join('');
 }
 
 /* photo slots: stickers with a mini head for the angle until a photo lands */
@@ -223,14 +228,15 @@ async function shrink(file) {
   }
 }
 
-function burstAt(tileEl) {
-  if (reduced()) return;
+let completeParty = false;
+function burstAt(tileEl, n = 12) {
+  if (reduced() || !tileEl) return;
   const b = document.createElement('span');
   b.className = 'burst';
   b.setAttribute('aria-hidden', 'true');
   const colors = ['#c6ff3d', '#ff4d9d', '#ff8a3d', '#bba0ff', '#ffffff'];
-  for (let i = 0; i < 12; i += 1) {
-    const a = (i / 12) * Math.PI * 2 + Math.random() * 0.4;
+  for (let i = 0; i < n; i += 1) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
     const d = 46 + Math.random() * 40;
     const s = document.createElement('i');
     s.style.setProperty('--dx', `${Math.cos(a) * d}px`);
@@ -267,6 +273,13 @@ async function setPhoto(angle, file) {
     fx.bg?.pulse();
     if (selectedAngle === angle) selectedAngle = null;
     capture('casting_photo_added', { angle, count: Object.keys(photos).length });
+    /* the ninth photo: the guide heads spin with a smile and the counter bursts */
+    if (Object.keys(photos).length === ANGLE_KEYS.length && !reduced()) {
+      fx.heads.guide?.setPose(POSES.front_smile, 'party');
+      if (STEPS[cur]?.id === 'photos') fx.heads.stage?.setPose(POSES.front_smile, 'party');
+      burstAt($('.count'), 20);
+      completeParty = true;
+    }
   } catch {
     showError('photos', 'Не вдалося відкрити це фото. Спробуй інше.');
   } finally {
@@ -300,8 +313,13 @@ function updatePhotoUI(animate) {
   $('[data-guide-h]').textContent = complete ? 'Тапни, щоб замінити' : HINTS[focus];
   if (changed && animate && !reduced()) { copy.classList.remove('swap'); void copy.offsetWidth; copy.classList.add('swap'); }
   const pose = complete ? POSES.front_smile : POSES[focus];
-  fx.heads.guide?.setPose(pose);
-  if (STEPS[cur]?.id === 'photos') fx.heads.stage?.setPose(pose);
+  const party = completeParty && complete;
+  completeParty = false;
+  if (!party) fx.heads.guide?.setPose(pose, 'pose', { arrow: !complete });
+  if (STEPS[cur]?.id === 'photos') {
+    if (!party) fx.heads.stage?.setPose(pose, 'pose', { arrow: !complete });
+    $('[data-stage-t]').textContent = complete ? 'Фотосесію знято' : angle.label;
+  }
   const shoot = $('[data-shoot]');
   if (next) {
     shoot.setAttribute('for', `ph-${next}`);
@@ -471,6 +489,44 @@ function updateSignedAs() {
   $('[data-signed-as]').textContent = name ? `${name} · ${date}` : 'Пальцем або мишкою';
 }
 
+/* the role card: answers land on it as stickers; a chip pops the first time it gets a value */
+const GENDER_SHORT = { female: 'Жінка', male: 'Чоловік' };
+function setChip(key, html, on) {
+  const chip = $(`[data-chip="${key}"]`);
+  if (!chip) return;
+  if (!on) { chip.hidden = true; return; }
+  if (html !== null && chip.dataset.html !== html) { chip.dataset.html = html; chip.innerHTML = html; }
+  if (chip.hidden) {
+    chip.hidden = false;
+    if (!reduced()) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }
+  }
+}
+function updateRole() {
+  const f = readFields();
+  const name = String(f.name || '').trim().replace(/\s+/g, ' ');
+  const nameEl = $('[data-role-name]');
+  const text = name || "Твоє ім'я";
+  if (nameEl.textContent !== text) nameEl.textContent = text;
+  nameEl.classList.toggle('is-empty', !name);
+  const ageText = String(f.age || '').trim();
+  const age = /^\d{1,3}$/.test(ageText) ? Number(ageText) : NaN;
+  const okAge = age >= 18 && age <= 99;
+  setChip('age', okAge ? String(age) : null, okAge);
+  setChip('gender', f.gender ? esc(GENDER_SHORT[f.gender] || '') : null, !!f.gender);
+  if (f.eye_color) $('[data-chip="eye_color"] i').style.background = eyeBg(f.eye_color);
+  setChip('eye_color', null, !!f.eye_color);
+  if (f.hair_color) $('[data-chip="hair_color"] .lock').style.background = HAIR_SW[f.hair_color] || RAINBOW;
+  setChip('hair_color', null, !!f.hair_color);
+  const handle = String(f.instagram || '').trim().replace(/^@/, '').replace(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\//i, '').split(/[/?#]/)[0];
+  setChip('instagram', handle ? esc(`@${handle}`) : null, !!handle);
+  /* the 18+ stamp lands on the age box once the age passes */
+  const stamp = $('[data-age-stamp]');
+  if (stamp.hidden === okAge) {
+    stamp.hidden = !okAge;
+    if (okAge && !reduced()) { stamp.classList.remove('thud'); void stamp.offsetWidth; stamp.classList.add('thud'); }
+  }
+}
+
 /* validation */
 const FIELD_LABELS = {
   name: "Ім'я та прізвище", age: 'Вік', gender: 'Стать', country: 'Країна', instagram: 'Instagram', email: 'Пошта',
@@ -562,7 +618,7 @@ const SCENES = {
   eyes: { k: 'Крок 4', t: 'Погляд', pose: { yaw: 0, pitch: 4, smile: 0, zoom: 1.35 } },
   hair: { k: 'Крок 5', t: 'Образ', pose: POSES.chin_down },
   contacts: { k: 'Крок 6', t: "Зв'язок", pose: POSES.front_smile },
-  photos: { k: 'Крок 7', t: 'Фотосесія', pose: null },
+  photos: { k: 'Як у селфі', t: 'Фотосесія', pose: null },
   sign: { k: 'Крок 8', t: 'Фінальний підпис', pose: POSES.three_quarter_right },
   done: { k: 'Готово', t: 'Ти в кастингу', head: 'party', pose: { ...POSES.front_smile, zoom: 0.9 } },
 };
@@ -571,6 +627,7 @@ const currentScene = () => viewName;
 
 function applyScene(name) {
   viewName = name;
+  document.body.dataset.scene = name;
   const s = SCENES[name];
   const cap = $('.stage-cap');
   $('[data-stage-k]').textContent = s.k;
@@ -580,10 +637,11 @@ function applyScene(name) {
   if (fx.heads.stage) {
     if (s.head === 'cycle') fx.heads.stage.setPose(null, 'cycle');
     else if (s.head === 'party') fx.heads.stage.setPose(s.pose, 'party');
-    else if (name === 'photos') fx.heads.stage.setPose(POSES[selectedAngle || nextEmptyAngle(photos, ANGLE_KEYS) || 'front']);
+    else if (name === 'photos') { const next = selectedAngle || nextEmptyAngle(photos, ANGLE_KEYS); fx.heads.stage.setPose(POSES[next || 'front_smile'], 'pose', { arrow: !!next }); }
     else fx.heads.stage.setPose(s.pose);
   }
   if (name === 'intro') fx.heads.intro?.setPose(null, 'cycle');
+  if (s.pose && fx.heads.role) fx.heads.role.setPose(s.pose);
 }
 
 const stepEl = (i) => $(`.step[data-step="${STEPS[i].id}"]`);
@@ -627,6 +685,7 @@ function goTo(index, { push = true, focus = true } = {}) {
   }
   cur = index;
   maxReached = Math.max(maxReached, index);
+  form.dataset.step = STEPS[index].id;
   const next = stepEl(index);
   const prev = from >= 0 ? stepEl(from) : null;
   next.hidden = false;
@@ -807,6 +866,7 @@ function wireForm() {
   form.addEventListener('submit', submit);
   form.addEventListener('input', (e) => {
     markStarted();
+    updateRole();
     if (e.target.name === 'name') updateSignedAs();
     if (shown.has(e.target.name) || fullAttempt) refresh();
   });
@@ -817,6 +877,7 @@ function wireForm() {
     const t = e.target;
     if (t.name === 'country') shown.add('country');
     if (t.type === 'radio') markStarted();
+    updateRole();
     if (shown.has(t.name) || fullAttempt || t.name === 'country') refresh();
     if (t.type === 'radio' && Date.now() - lastPointer < 1200 && STEPS[cur]?.fields.includes(t.name)) {
       clearTimeout(autoTimer);
@@ -869,6 +930,7 @@ wirePhotos();
 wireSignature();
 wireForm();
 updateSignedAs();
+updateRole();
 updatePhotoUI(false);
 try { history.replaceState({ np: -1, seq: 0 }, ''); } catch { /* ignore */ }
 capture('casting_view');

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- DramaPop casting page, "Premiere" concept: a title-sequence opening, four scenes (details, contacts, a nine-angle photo session in a viewfinder, consent and signature) and a marquee success view -->
+<!-- DramaPop casting page, "Premiere" concept: a title-sequence opening, four slated scenes (details, contacts, a nine-angle photo session in a viewfinder, and consent with signature), and a premiere success view with the applicant's own poster -->
 <html lang="uk">
 <head>
   <meta charset="utf-8">
@@ -88,11 +88,16 @@
 
     <form class="stage" id="casting-form" novalidate data-form-view>
       <div class="slate">
-        <div class="clapper" aria-hidden="true"><span class="clap-stick"></span><span class="clap-body"></span></div>
-        <div class="slate-text">
-          <p class="slate-scene"><span data-slate-n>Сцена 1</span> з 4</p>
-          <ol class="reel" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        <p class="sr-only"><span data-slate-n>Сцена 1</span> з 4</p>
+        <div class="clapper" aria-hidden="true">
+          <span class="clap-stick"></span>
+          <div class="slate-board">
+            <span class="slate-cell"><span class="slate-k">Сцена</span><span class="slate-v slate-num" data-slate-num>01</span></span>
+            <span class="slate-cell"><span class="slate-k">Дубль</span><span class="slate-v slate-num" data-slate-take>1</span></span>
+            <span class="slate-cell slate-role"><span class="slate-k">Роль</span><span class="slate-v slate-name" data-slate-role></span></span>
+          </div>
         </div>
+        <ol class="reel" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
       </div>
       <p class="sr-only" aria-live="polite" data-announce></p>
       <div class="summary" data-summary role="alert" hidden></div>
@@ -151,6 +156,7 @@
 
         <div class="viewfinder" data-viewfinder>
           <canvas class="vf-head" data-head="guide" aria-hidden="true"></canvas>
+          <div class="vf-cue" data-vf-cue aria-hidden="true"><svg viewBox="0 0 64 64"><path class="cue-tilt" d="M32 58 C 36 44, 36 24, 32 8"/><path class="cue-tilt" d="M22 17 L32 7 L42 17"/><path class="cue-arc" d="M50 18 C 36 8, 18 14, 14 34"/><path class="cue-head" d="M5 26 L14 36 L23 27"/></svg></div>
           <div class="vf-grid" aria-hidden="true"></div>
           <span class="vf-corner tl" aria-hidden="true"></span><span class="vf-corner tr" aria-hidden="true"></span><span class="vf-corner bl" aria-hidden="true"></span><span class="vf-corner br" aria-hidden="true"></span>
           <div class="vf-hud" aria-hidden="true">
@@ -238,17 +244,34 @@
     </form>
 
     <section class="done" data-done hidden tabindex="-1" aria-labelledby="t-done">
-      <div class="searchlights" aria-hidden="true"><i></i><i></i></div>
-      <div class="marquee">
-        <div class="bulbs" aria-hidden="true" data-bulbs></div>
-        <div class="marquee-in">
-          <p class="marquee-top">Заявку надіслано</p>
-          <h1 id="t-done">Ви у списку кастингу</h1>
-          <p class="marquee-name" data-done-name></p>
+      <div class="premiere" aria-hidden="true">
+        <div class="searchlights"><i></i><i></i><i></i><i></i></div>
+        <div class="flashes"><i style="--x:8%;--y:34%;--d:1.9s"></i><i style="--x:90%;--y:28%;--d:2.3s"></i><i style="--x:14%;--y:72%;--d:2.75s"></i><i style="--x:86%;--y:64%;--d:3.1s"></i><i style="--x:4%;--y:52%;--d:3.6s"></i><i style="--x:95%;--y:46%;--d:4.05s"></i><i style="--x:20%;--y:22%;--d:4.6s"></i><i style="--x:80%;--y:84%;--d:5.1s"></i></div>
+        <div class="drape drape-l"></div><div class="drape drape-r"></div>
+        <div class="valance"></div>
+      </div>
+      <div class="done-stage">
+        <div class="marquee">
+          <div class="bulbs" aria-hidden="true" data-bulbs></div>
+          <h1 id="t-done" class="marquee-title">Ви у списку кастингу</h1>
+        </div>
+        <figure class="poster">
+          <div class="poster-art">
+            <img class="poster-photo" alt="" data-poster-photo>
+            <span class="poster-shine" aria-hidden="true"></span>
+            <span class="poster-top" aria-hidden="true">DramaPop представляє</span>
+          </div>
+          <figcaption class="poster-cap">
+            <span class="poster-kicker">Кастинг на головну роль</span>
+            <span class="poster-name" data-done-name></span>
+            <span class="poster-billing" aria-hidden="true">DramaPop · Кастинг облич · 2026</span>
+          </figcaption>
+        </figure>
+        <div class="done-text">
+          <p class="done-line">Якщо ви підійдете, напишемо на <strong data-done-email></strong></p>
+          <p class="done-fine">Відкликати згоду: [CONTACT EMAIL]</p>
         </div>
       </div>
-      <p class="done-line r" style="--d:1.2s">Якщо ви підійдете, напишемо на <strong data-done-email></strong></p>
-      <p class="done-fine r" style="--d:1.35s">Відкликати згоду: [CONTACT EMAIL]</p>
     </section>
   </main>
 

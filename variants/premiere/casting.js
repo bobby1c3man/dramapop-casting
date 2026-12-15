@@ -4,7 +4,7 @@ import {
   validateApplication, fitWithin, buildPayload,
 } from '../../lib/casting.js';
 import { campaignParams } from '../../lib/visit.js';
-import { STEPS, stepOf, stepErrors, firstStepWithError, nextEmptyAngle, SHORT_HINTS } from './scenes.js';
+import { STEPS, stepOf, stepErrors, firstStepWithError, nextEmptyAngle, SHORT_HINTS, cueFor } from './scenes.js';
 import { HeadView, drawStill } from './head.js';
 
 const config = () => ({ brand: 'DramaPop', metaPixelId: '', posthogKey: '', posthogHost: 'https://us.i.posthog.com', endpoint: '', debug: false, ...(window.CASTING_CONFIG || {}) });
@@ -61,7 +61,7 @@ async function startTracking() {
     const vendors = await import('../../lib/vendors.js');
     if (real(CFG.metaPixelId)) {
       fbq = vendors.loadMetaPixel(CFG.metaPixelId);
-      fbq('track', 'PageView');
+      meta('track', 'PageView');
     }
     if (real(CFG.posthogKey)) {
       posthog = await vendors.loadPostHog(CFG.posthogKey, CFG.posthogHost, {
@@ -163,6 +163,11 @@ function setViewfinder(key) {
   for (const f of $$('.frame')) f.classList.toggle('is-current', f.dataset.angle === key);
   for (const c of $$('[data-cell]')) c.classList.toggle('is-current', c.dataset.cell === key);
   if (guide) guide.setPose(key);
+  const cue = $('[data-vf-cue]');
+  const dir = cueFor(key);
+  if (dir) cue.dataset.dir = dir;
+  else delete cue.dataset.dir;
+  if (!reduced()) restart(cue, 'is-go');
 }
 
 function updateCount() {
@@ -415,6 +420,63 @@ function updateSignedAs() {
   $('[data-signed-as]').textContent = name ? `Підписуєте як ${name}, ${date}` : 'Пальцем або мишкою';
 }
 
+/* cinematic type: a title is split into characters that appear one by one; screen readers get the plain text */
+function splitChars(el, text) {
+  el.textContent = '';
+  const sr = document.createElement('span');
+  sr.className = 'sr-only';
+  sr.textContent = text;
+  const vis = document.createElement('span');
+  vis.className = 'type';
+  vis.setAttribute('aria-hidden', 'true');
+  Array.from(text).forEach((ch, i) => {
+    const c = document.createElement('span');
+    c.className = 'ch';
+    c.style.setProperty('--c', String(i));
+    c.textContent = ch;
+    vis.append(c);
+  });
+  vis.style.setProperty('--end', `${(text.length * 32 + 450) / 1000}s`);
+  el.append(sr, vis);
+}
+
+/* the slate: scene number, take (a Next that finds errors is a new take), and the name in chalk, typed on */
+const takes = STEPS.map(() => 1);
+let roleTimer = 0;
+function cleanName() {
+  return String(form.elements.name.value || '').trim().replace(/\s+/g, ' ');
+}
+function setRole({ type = false } = {}) {
+  const el = $('[data-slate-role]');
+  const name = cleanName();
+  clearInterval(roleTimer);
+  el.classList.toggle('is-empty', !name);
+  if (!type || reduced() || !name) {
+    el.classList.remove('is-typing');
+    el.textContent = name;
+    return;
+  }
+  let n = 0;
+  el.textContent = '';
+  el.classList.add('is-typing');
+  roleTimer = setInterval(() => {
+    n += 1;
+    el.textContent = name.slice(0, n);
+    if (n >= name.length) { clearInterval(roleTimer); el.classList.remove('is-typing'); }
+  }, 45);
+}
+function setSlate(i) {
+  $('[data-slate-num]').textContent = String(i + 1).padStart(2, '0');
+  $('[data-slate-take]').textContent = String(takes[i]);
+}
+function newTake() {
+  takes[step] += 1;
+  setSlate(step);
+  if (reduced()) return;
+  restart($('[data-slate-take]'), 'slate-take-bump');
+  restart($('.clapper'), 'is-clap');
+}
+
 /* validation */
 const FIELD_ORDER = ['name', 'age', 'gender', 'country', 'instagram', 'email', 'eye_color', 'hair_color', 'photos', 'consent', 'signature'];
 const FIELD_LABELS = {
@@ -543,6 +605,11 @@ function goTo(i, { push = true, field = null, scroll = true, quiet = false, focu
   }
   document.body.dataset.step = String(i);
   $('[data-slate-n]').textContent = `Сцена ${i + 1}`;
+  setSlate(i);
+  if (prev !== i || entering) {
+    setRole({ type: !quiet });
+    if (!reduced() && !quiet) restart(scene, 'is-typing');
+  }
   $$('.reel li').forEach((li, k) => {
     li.classList.toggle('is-done', k < i);
     li.classList.toggle('is-current', k === i);
@@ -575,6 +642,7 @@ function next() {
   const first = FIELD_ORDER.find((f) => errs[f]);
   if (first) {
     focusField(first);
+    newTake();
     if (!reduced()) restart($('.actionbar'), 'is-nope');
     return;
   }
@@ -654,36 +722,39 @@ async function submit(e) {
   }
 }
 
-/* success: the marquee lights up bulb by bulb */
+/* success: curtains part, the marquee lights up bulb by bulb, the poster shows the applicant's own front photo */
 function buildBulbs() {
   const box = $('[data-bulbs]');
-  const across = 13;
-  const down = 6;
+  const rect = box.getBoundingClientRect();
+  const across = Math.max(6, Math.round(rect.width / 26));
+  const down = Math.max(2, Math.round(rect.height / 26));
   const spots = [];
   for (let i = 0; i < across; i += 1) spots.push([(i / (across - 1)) * 100, 0]);
   for (let i = 1; i < down; i += 1) spots.push([100, (i / down) * 100]);
   for (let i = across - 1; i >= 0; i -= 1) spots.push([(i / (across - 1)) * 100, 100]);
   for (let i = down - 1; i >= 1; i -= 1) spots.push([0, (i / down) * 100]);
-  box.innerHTML = spots.map(([x, y], i) => `<span style="left:${x}%;top:${y}%;--i:${i}"></span>`).join('');
+  box.innerHTML = spots.map(([x, y], i) => `<span style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--i:${i}"></span>`).join('');
 }
 
 function showDone(email, name) {
   for (const el of $$('[data-form-view]')) el.hidden = true;
-  buildBulbs();
   const done = $('[data-done]');
   $('[data-done-email]').textContent = email;
-  $('[data-done-name]').textContent = name || '';
+  splitChars($('[data-done-name]'), name || '');
+  const poster = $('[data-poster-photo]');
+  if (photos.front?.preview) poster.src = photos.front.preview;
   document.body.classList.add('is-done');
   done.hidden = false;
+  buildBulbs();
   window.scrollTo({ top: 0 });
-  done.focus();
+  done.focus({ preventScroll: true });
 }
 
 function wireForm() {
   form.addEventListener('submit', submit);
   form.addEventListener('input', (e) => {
     markStarted();
-    if (e.target.name === 'name') updateSignedAs();
+    if (e.target.name === 'name') { updateSignedAs(); setRole(); }
     if (attempted) refresh();
     else {
       const s = stepOf(e.target.name);
@@ -816,6 +887,8 @@ function initVisuals() {
 
 fillOptions();
 renderSlots();
+for (const h of $$('.scene h2')) splitChars(h, h.textContent.trim());
+setRole();
 wirePhotos();
 wireSignature();
 wireForm();
