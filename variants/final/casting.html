@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- DramaPop casting page, Neon Pop concept: a liquid neon premiere, one question per screen, a nine-angle photo session with a live wireframe-head guide, consent and a glowing signature -->
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Кастинг облич · DramaPop</title>
+  <meta name="description" content="Станьте обличчям персонажа серіалу DramaPop. Анкета і 9 фото, близько 5 хвилин.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f0b24">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4d9d'/%3E%3Cstop offset='1' stop-color='%238251ec'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script>
+    /* lite mode: Save-Data and 2g get no web fonts, no shader, no loops; everyone else gets the fonts without blocking first paint (a stalled request must never leave the page blank) */
+    (function (d) {
+      var c = navigator.connection || {};
+      if (c.saveData || /^(slow-)?2g$/.test(c.effectiveType || '')) d.documentElement.setAttribute('data-lite', '');
+      else { var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap'; l.media = 'print'; l.onload = function () { l.media = 'all'; }; d.head.appendChild(l); }
+      /* phone keyboard: the sticky bar steps aside (CSS: html.kb .actionbar); not when pinch-zoomed */
+      var vv = window.visualViewport;
+      if (vv) vv.addEventListener('resize', function () { d.documentElement.classList.toggle('kb', vv.scale <= 1.01 && innerHeight - vv.height > 150); });
+      /* a tap on the start button before casting.js has run is remembered; casting.js plays it when ready */
+      d.addEventListener('click', function (e) { var b = !window.__castingEvents && e.target.closest && e.target.closest('[data-start]'); if (b) { window.__earlyStart = 1; b.classList.add('is-sending'); b.setAttribute('aria-busy', 'true'); } }, true);
+    })(document);
+  </script>
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet"></noscript>
+  <noscript><style>.actionbar-intro, .how-btn, .hero-head, .tapes { display: none !important; }</style></noscript>
+  <link rel="stylesheet" href="casting.css">
+  <!-- the start path's modules fetched in parallel instead of one hop after another (the chain cost seconds on Slow 3G); browsers without modulepreload just load them as before -->
+  <link rel="modulepreload" href="casting.js">
+  <link rel="modulepreload" href="logic.js">
+  <link rel="modulepreload" href="../../lib/casting.js">
+  <link rel="modulepreload" href="../../lib/visit.js">
+  <link rel="modulepreload" href="../../lib/door.js">
+  <link rel="modulepreload" href="../../lib/strings.js">
+  <link rel="modulepreload" href="../../lib/strings-hi.js">
+  <link rel="modulepreload" href="../../lib/strings-en.js">
+  <script>
+    // Everything a deploy needs to change. endpoint is the casting sheet's Apps Script /exec URL; empty keeps the form from sending.
+    window.CASTING_CONFIG = {
+      brand: 'DramaPop',
+      metaPixelId: 'REPLACE_PREVIEW',
+      posthogKey: 'REPLACE_PREVIEW',
+      posthogHost: 'https://us.i.posthog.com',
+      endpoint: '',
+      demo: true,
+      // true reads the receiver's reply (a CORS post): a refused or failed save shows an error. false posts no-cors and treats any finished request as sent.
+      readReply: true,
+      debug: /(?:\?|&)debug=1/.test(location.search),
+    };
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">До змісту</a>
+  <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-live></div>
+  <canvas class="bg-gl" data-bg aria-hidden="true"></canvas>
+
+  <div class="shell" data-view="intro">
+    <aside class="stage" aria-hidden="true">
+      <div class="stage-top">
+        <span class="brand"><span class="brand-mark"></span><span class="brand-name">DramaPop</span></span>
+        <span class="pill pill-lime">Кастинг облич</span>
+      </div>
+      <div class="stage-head">
+        <canvas class="head-canvas" data-head="stage"></canvas>
+        <span class="orbit orbit-a pill pill-pink">9 ракурсів</span>
+        <span class="orbit orbit-b pill pill-tang">5 хвилин</span>
+        <span class="orbit orbit-c pill pill-lav">18+ · Україна</span>
+      </div>
+      <p class="stage-cap"><span class="stage-k" data-stage-k>Прем'єра</span> <span class="stage-t" data-stage-t>Твоє обличчя. Наш серіал.</span></p>
+      <div class="tapes tapes-stage">
+        <div class="tape tape-pink"><div class="tape-in" data-ticker></div></div>
+        <div class="tape tape-lime"><div class="tape-in tape-rev" data-ticker></div></div>
+      </div>
+    </aside>
+
+    <div class="flow">
+      <header class="top">
+        <button class="iconbtn" type="button" data-back aria-label="Назад" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span class="brand brand-top"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">DramaPop</span></span>
+        <div class="prog" data-progress role="group" aria-label="Крок 1 з 8" hidden>
+          <span class="prog-n" data-progress-n>1/8</span>
+          <span class="segs" aria-hidden="true" data-segs></span>
+        </div>
+        <span class="pill pill-lime tag" data-tag>18+ · Україна</span>
+      </header>
+
+      <main id="main" class="main">
+        <noscript><p class="nojs">Для анкети потрібен JavaScript. Увімкни його в налаштуваннях браузера і онови сторінку.</p></noscript>
+        <p class="nojs jsfail" hidden>Сторінка не завантажилась. <button type="button" onclick="location.reload()">Оновити</button></p>
+        <section class="intro" data-form-view data-intro aria-labelledby="h-intro">
+          <div class="intro-tags">
+            <p class="kicker"><span class="live" aria-hidden="true"></span>Кастинг відкрито</p>
+            <p class="paid"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Оплачувана роль</p>
+          </div>
+          <h1 class="cap cap-xl" id="h-intro"><span class="w" style="--i:0">Стань</span> <span class="w" style="--i:1">обличчям</span> <span class="w hl-pink" style="--i:2">героя</span> <span class="w" style="--i:3">серіалу</span></h1>
+          <p class="sub">Короткі серіали з ШІ. Без зйомок, лише 9 фото.</p>
+          <button class="how-btn" type="button" data-how aria-haspopup="dialog" aria-controls="how-sheet" aria-expanded="false">
+            <span class="how-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg></span>Як це працює
+          </button>
+          <ol class="poses" data-poses aria-hidden="true"></ol>
+
+          <div class="hero-head">
+            <canvas class="head-canvas" data-head="intro" aria-hidden="true"></canvas>
+            <span class="orbit orbit-a pill pill-pink" aria-hidden="true">9 ракурсів</span>
+            <span class="orbit orbit-b pill pill-tang" aria-hidden="true">5 хвилин</span>
+            <span class="orbit orbit-c pill pill-lav" aria-hidden="true">Без зйомок</span>
+          </div>
+
+          <div class="tapes tapes-intro" aria-hidden="true">
+            <div class="tape tape-pink"><div class="tape-in" data-ticker></div></div>
+            <div class="tape tape-lime"><div class="tape-in tape-rev" data-ticker></div></div>
+          </div>
+
+          <div class="actionbar actionbar-intro">
+            <button class="btn btn-go" type="button" data-start>
+              <span>Почати кастинг</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </section>
+
+        <form class="form" id="casting-form" aria-label="Анкета кастингу" novalidate data-form-view hidden>
+          <div class="summary" data-summary hidden></div>
+
+          <!-- the role card: the applicant's answers become a character card, one sticker at a time (decorative; the fields hold the data) -->
+          <div class="role" data-role aria-hidden="true">
+            <div class="role-pic"><canvas class="head-canvas" data-head="role"></canvas></div>
+            <div class="role-body">
+              <p class="role-k"><span class="brand-mark"></span>Роль у DramaPop</p>
+              <p class="role-name" data-role-name>Твоє ім'я</p>
+              <ul class="role-chips">
+                <li class="chip chip-lime" data-chip="age" hidden></li>
+                <li class="chip chip-pink" data-chip="gender" hidden></li>
+                <li class="chip chip-sw" data-chip="eye_color" hidden><span class="eye eye-s"><i></i></span></li>
+                <li class="chip chip-sw" data-chip="hair_color" hidden><span class="lock lock-s"></span></li>
+                <li class="chip chip-lav" data-chip="instagram" hidden></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="steps" data-steps>
+            <section class="step" data-step="name" aria-labelledby="h-name" hidden>
+              <h1 class="cap" id="h-name" tabindex="-1" data-cap>Як тебе *звати*?</h1>
+              <div class="card">
+                <div class="field">
+                  <label class="fbox" for="f-name"><span class="flabel">Ім'я та прізвище</span>
+                    <input class="inp" id="f-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required aria-describedby="e-name">
+                  </label>
+                  <p class="error" id="e-name" data-error-for="name" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="eligibility" aria-labelledby="h-age" hidden>
+              <h1 class="cap" id="h-age" tabindex="-1" data-cap>Скільки тобі *років*?</h1>
+              <div class="card">
+                <div class="field">
+                  <label class="fbox fbox-age" for="f-age"><span class="flabel">Вік</span>
+                    <input class="inp inp-big" id="f-age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="next" required aria-describedby="h-age-help e-age">
+                    <span class="stamp" data-age-stamp aria-hidden="true" hidden>18+</span>
+                  </label>
+                  <p class="help" id="h-age-help">Лише 18+</p>
+                  <p class="error" id="e-age" data-error-for="age" hidden></p>
+                </div>
+                <div class="field">
+                  <label class="fbox" for="f-country"><span class="flabel">Країна проживання</span>
+                    <span class="sel-row"><span class="ua" aria-hidden="true"></span><select class="inp" id="f-country" name="country" required aria-describedby="h-country e-country" data-options="country"></select></span>
+                  </label>
+                  <p class="help" id="h-country">Лише Україна</p>
+                  <p class="error" id="e-country" data-error-for="country" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="gender" aria-labelledby="h-gender" hidden>
+              <h1 class="cap" id="h-gender" tabindex="-1" data-cap>Обери *стать*</h1>
+              <div class="card">
+                <div class="field" role="radiogroup" aria-labelledby="l-gender" aria-required="true" aria-describedby="e-gender">
+                  <span class="label" id="l-gender">Стать</span>
+                  <div class="tiles tiles-2" data-options="gender"></div>
+                  <p class="error" id="e-gender" data-error-for="gender" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="eyes" aria-labelledby="h-eyes" hidden>
+              <h1 class="cap" id="h-eyes" tabindex="-1" data-cap>Якого кольору *очі*?</h1>
+              <div class="card">
+                <div class="field" role="radiogroup" aria-labelledby="l-eye" aria-required="true" aria-describedby="e-eye_color">
+                  <span class="label" id="l-eye">Колір очей</span>
+                  <div class="tiles tiles-3" data-options="eye_color"></div>
+                  <p class="error" id="e-eye_color" data-error-for="eye_color" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="hair" aria-labelledby="h-hair" hidden>
+              <h1 class="cap" id="h-hair" tabindex="-1" data-cap>А колір *волосся*?</h1>
+              <div class="card">
+                <div class="field" role="radiogroup" aria-labelledby="l-hair" aria-required="true" aria-describedby="e-hair_color">
+                  <span class="label" id="l-hair">Колір волосся</span>
+                  <div class="tiles tiles-3" data-options="hair_color"></div>
+                  <p class="error" id="e-hair_color" data-error-for="hair_color" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="step" data-step="contacts" aria-labelledby="h-contacts" hidden>
+              <h1 class="cap" id="h-contacts" tabindex="-1" data-cap>Де тебе *знайти*?</h1>
+              <div class="card">
+                <div class="field">
+                  <label class="fbox" for="f-instagram"><span class="flabel">Instagram</span>
+                    <span class="affix"><span class="affix-at" aria-hidden="true">@</span><input class="inp" id="f-instagram" name="instagram" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-instagram e-instagram"></span>
+                  </label>
+                  <p class="help" id="h-instagram">Нік або посилання, відкритий профіль</p>
+                  <p class="error" id="e-instagram" data-error-for="instagram" hidden></p>
+                </div>
+                <div class="field">
+                  <label class="fbox" for="f-email"><span class="flabel">Пошта</span>
+                    <input class="inp" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-email e-email">
+                  </label>
+                  <p class="help" id="h-email">Сюди напишемо обраним</p>
+                  <p class="error" id="e-email" data-error-for="email" hidden></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="step step-photos" data-step="photos" aria-labelledby="h-photos" hidden>
+              <h1 class="cap" id="h-photos" tabindex="-1" data-cap>Час для *фото*</h1>
+              <fieldset class="card group" id="photos" tabindex="-1" aria-describedby="e-photos e-photo-file">
+                <legend class="sr-only">9 фото обличчя</legend>
+                <div class="guide">
+                  <div class="guide-view">
+                    <canvas class="head-canvas" data-head="guide" aria-hidden="true"></canvas>
+                    <span class="vf" aria-hidden="true"></span>
+                    <span class="guide-cam">Знімає інша людина</span>
+                  </div>
+                  <div class="guide-copy" aria-live="polite">
+                    <p class="guide-k" data-guide-k>Ракурс 1 з 9</p>
+                    <p class="guide-t" data-guide-t>Прямо</p>
+                    <p class="guide-h" data-guide-h>Прямо в камеру</p>
+                    <p class="count"><span class="count-n" data-count>0</span><span class="count-of">/ 9 фото</span></p>
+                  </div>
+                </div>
+                <div class="tips-tape" aria-hidden="true"><div class="tape-in" data-tips-ticker></div></div>
+                <ul class="tips" aria-label="Поради до фото">
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="7.5" r="3"/><path d="M2.5 20a5.5 5.5 0 0 1 11 0"/><rect x="15" y="5" width="6.5" height="11" rx="1.5"/><path d="M17.5 13.5h1.5"/></svg>Попроси когось сфотографувати тебе</li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Денне світло</li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>Однотонний фон</li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6 18L18 6"/></svg>Без фільтрів</li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="13" r="3.5"/><circle cx="17" cy="13" r="3.5"/><path d="M10.5 13h3M3 4l18 17"/></svg>Без окулярів і шапки</li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z"/></svg>Мінімум макіяжу</li>
+                  <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="3"/></svg>Обличчя на весь кадр</li>
+                </ul>
+                <ol class="slots" data-slots></ol>
+                <p class="error" id="e-photos" data-error-for="photos" hidden></p>
+                <p class="error" id="e-photo-file" data-error-for="photo_file" hidden></p>
+                <label class="btn btn-ghost btn-block pick-many">
+                  <input class="sr-only" type="file" accept="image/*" multiple data-photo-many>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Кілька фото з галереї
+                </label>
+              </fieldset>
+            </section>
+
+            <section class="step" data-step="sign" aria-labelledby="h-sign" hidden>
+              <h1 class="cap" id="h-sign" tabindex="-1" data-cap>Згода і *підпис*</h1>
+              <div class="card">
+                <details class="consent-text" data-consent-text>
+                  <summary class="consent-sum"><span>Текст згоди на обробку персональних даних</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+                <div class="consent-body" tabindex="0" role="region" aria-label="Текст згоди">
+                  <p>Надсилаючи анкету, я надаю [ENTITY] (далі «Оператор»), який керує сервісом DramaPop, згоду на обробку моїх персональних даних: ім'я та прізвище, вік, стать, країна проживання, колір очей і волосся, нікнейм в Instagram, адреса електронної пошти, фотографії мого обличчя і мій підпис.</p>
+                  <p>Мета обробки: розгляд моєї заявки на кастинг, відбір учасників і зв'язок зі мною щодо можливої співпраці.</p>
+                  <p>Мої фото не використовуються у серіалах, рекламі чи інших матеріалах без окремого письмового договору зі мною.</p>
+                  <p>Дані зберігаються у хмарних сервісах Google. Доступ до них мають лише працівники Оператора, які проводять відбір. Дані зберігаються [RETENTION] з дня подання заявки або до відкликання згоди, після чого видаляються.</p>
+                  <p>Я можу будь-коли відкликати згоду, отримати доступ до своїх даних, виправити або видалити їх, написавши на [CONTACT EMAIL].</p>
+                  <p>Згоду надано відповідно до Закону України «Про захист персональних даних». Мені виповнилося 18 років.</p>
+                </div>
+                </details>
+                <div class="field">
+                  <label class="check">
+                    <input type="checkbox" name="consent" aria-required="true" aria-describedby="e-consent">
+                    <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span>Погоджуюся на обробку моїх персональних даних за текстом згоди</span>
+                  </label>
+                  <p class="error" id="e-consent" data-error-for="consent" hidden></p>
+                </div>
+                <div class="field">
+                  <div class="pad-head">
+                    <span class="label" id="l-signature">Підпис</span>
+                    <span class="pill pill-lime signed" data-signed-ok hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Підпис є</span>
+                  </div>
+                  <div class="pad" role="group" tabindex="-1" aria-labelledby="l-signature" aria-describedby="h-signature e-signature">
+                    <canvas class="pad-canvas" data-signature role="img" aria-label="Поле для підпису пальцем або мишкою"></canvas>
+                    <span class="pad-x" aria-hidden="true">x</span>
+                    <button class="btn btn-ghost btn-small pad-clear" type="button" data-signature-clear>Очистити</button>
+                  </div>
+                  <p class="help" id="h-signature"><span class="sr-only">Розпишися пальцем або мишкою. З клавіатури чи екранного диктора: введи ім'я та прізвище у наступному полі. </span><span data-signed-as>Пальцем або мишкою</span></p>
+                  <label class="fbox fbox-typed" for="f-typed"><span class="flabel">Або введи ім'я та прізвище з клавіатури</span>
+                    <input class="inp" id="f-typed" name="typed_signature" type="text" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-describedby="h-signature e-signature">
+                  </label>
+                  <p class="error" id="e-signature" data-error-for="signature" hidden></p>
+                </div>
+                <p class="fine">Фото не використовуємо без окремого договору з тобою.</p>
+                <div class="send-error" data-send-error role="alert" tabindex="-1" hidden>
+                  <p data-send-msg></p>
+                  <button class="btn btn-go btn-small" type="button" data-retry>Надіслати ще раз</button>
+                </div>
+                <p class="help send-note" data-send-note hidden></p>
+              </div>
+            </section>
+          </div>
+
+          <div class="actionbar">
+            <button class="btn btn-go" type="button" data-next><span>Далі</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <label class="btn btn-go" data-shoot role="button" tabindex="0" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span data-shoot-text>Додати фото</span></label>
+            <button class="btn btn-go" type="submit" data-submit hidden><span data-submit-text>Надіслати заявку</span></button>
+          </div>
+        </form>
+
+        <section class="done" data-done hidden aria-labelledby="h-done">
+          <div class="reel" data-reel aria-hidden="true"></div>
+          <div class="done-card">
+            <h1 class="cap cap-xl" id="h-done" tabindex="-1" data-cap>Заявку *надіслано!*</h1>
+            <p class="done-lead">Кастинг-директор скоро з тобою зв'яжеться.</p>
+            <h2 class="done-h">Перевір Instagram</h2>
+            <p class="done-dm">Напишемо тобі в директ на <strong class="done-handle" data-done-handle></strong></p>
+            <p>Зазирни в «Запити на повідомлення»: туди потрапляють листи від акаунтів, яких ти не відстежуєш. Профіль залиш відкритим.</p>
+            <p class="done-mail">Також можемо написати на <strong class="done-email" data-done-email></strong>.</p>
+          </div>
+          <div class="tapes tapes-done" aria-hidden="true">
+            <div class="tape tape-pink"><div class="tape-in" data-ticker-done></div></div>
+          </div>
+          <details class="done-data">
+            <summary>Згода і дані</summary>
+            <p>Відкликати згоду чи видалити дані: [CONTACT EMAIL]</p>
+          </details>
+        </section>
+      </main>
+
+      <footer class="foot"><span class="foot-in">&copy; 2026 DramaPop</span></footer>
+    </div>
+  </div>
+
+  <div class="sheet" id="how-sheet" data-sheet role="dialog" aria-modal="true" aria-labelledby="h-how" hidden>
+    <div class="sheet-scrim" data-sheet-close></div>
+    <div class="sheet-panel" tabindex="-1">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <h2 class="sheet-h" id="h-how">Як це працює</h2>
+      <ol class="how-steps">
+        <li class="hs hs-lime"><span class="hs-n" aria-hidden="true">1</span><span><strong>Анкета і 9 фото</strong> близько 5 хвилин</span></li>
+        <li class="hs hs-pink"><span class="hs-n" aria-hidden="true">2</span><span><strong>Відбір</strong> пишемо обраним</span></li>
+        <li class="hs hs-tang"><span class="hs-n" aria-hidden="true">3</span><span><strong>Договір</strong> умови і винагорода</span></li>
+      </ol>
+      <ul class="how-chips" aria-label="Умови кастингу">
+        <li>Серіали з ШІ</li><li>Без зйомок</li><li>18+</li><li>Лише Україна</li>
+      </ul>
+      <p class="how-fine">Фото не використовуємо без окремого договору з тобою.</p>
+      <button class="btn btn-go btn-sheet" type="button" data-sheet-start>Почати кастинг</button>
+      <button class="iconbtn sheet-x" type="button" data-sheet-close aria-label="Закрити">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <aside class="debug" data-debug hidden aria-label="Event log"></aside>
+
+  <script type="module" src="casting.js" onerror="document.querySelector('.jsfail').hidden=false"></script>
+</body>
+</html>
