@@ -129,7 +129,7 @@ function captionize(el) {
 }
 
 function fillTickers() {
-  const words = ['Кастинг облич', 'DramaPop', 'Оплачувана роль', '18+', 'Лише Україна', '9 фото', '5 хвилин', 'Без зйомок', 'Серіали з ШІ'];
+  const words = ['Кастинг облич', 'DramaPop', 'Оплачувана роль', '9 фото', '5 хвилин', 'Без зйомок', 'Серіали з ШІ'];
   const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg>';
   const tape = (list) => { const run = list.map((w) => `<span>${w}</span>${star}`).join(''); return run + run; };
   for (const t of $$('[data-ticker]')) t.innerHTML = tape(words);
@@ -355,7 +355,7 @@ function updatePhotoUI(animate) {
   const complete = !next && !selectedAngle;
   $('[data-guide-k]').textContent = complete ? 'Усі 9 ракурсів є' : `Ракурс ${idx + 1} з 9`;
   $('[data-guide-t]').textContent = complete ? 'Фотосесію знято' : angle.label;
-  $('[data-guide-h]').textContent = complete ? 'Тапни, щоб замінити' : HINTS[focus];
+  $('[data-guide-h]').textContent = complete ? 'Фото можна замінити' : HINTS[focus];
   if (changed && animate && !reduced()) { copy.classList.remove('swap'); void copy.offsetWidth; copy.classList.add('swap'); }
   const pose = complete ? POSES.front_smile : POSES[focus];
   const party = completeParty && complete;
@@ -396,7 +396,7 @@ function wirePhotos() {
     const empty = ANGLE_KEYS.filter((k) => !photos[k]);
     photoNote([]);
     const notes = await Promise.all(files.slice(0, empty.length).map((file, i) => new Promise((r) => setTimeout(r, i * 140)).then(() => setPhoto(empty[i], file))));
-    if (!empty.length) notes.push('Усі 9 місць уже зайняті. Щоб замінити фото, торкнись його картки.');
+    if (!empty.length) notes.push('Усі 9 місць уже зайняті. Будь-яке фото можна замінити в його картці.');
     else if (files.length > empty.length) notes.push(`Вільних місць було ${empty.length}, тому решту файлів пропущено.`);
     photoNote(notes);
   });
@@ -591,12 +591,6 @@ function updateRole() {
   applyLook(lookOf(f));
   const handle = instagramHandle(f.instagram).handle;
   setChip('instagram', handle ? esc(`@${handle}`) : null, !!handle);
-  /* the 18+ stamp lands on the age box once the age passes */
-  const stamp = $('[data-age-stamp]');
-  if (stamp.hidden === okAge) {
-    stamp.hidden = !okAge;
-    if (okAge && !reduced()) { stamp.classList.remove('thud'); void stamp.offsetWidth; stamp.classList.add('thud'); }
-  }
 }
 
 /* validation */
@@ -699,7 +693,7 @@ function markStarted() {
 const SCENES = {
   intro: { k: "Прем'єра", t: 'Твоє обличчя. Наш серіал.', head: 'cycle' },
   name: { k: 'Крок 1', t: 'Знайомство', pose: POSES.front },
-  eligibility: { k: 'Крок 2', t: '18+ і Україна', pose: POSES.chin_up },
+  eligibility: { k: 'Крок 2', t: 'Вік і країна', pose: POSES.chin_up },
   gender: { k: 'Крок 3', t: 'Твій персонаж', pose: POSES.three_quarter_left },
   eyes: { k: 'Крок 4', t: 'Погляд', pose: { yaw: 0, pitch: 4, smile: 0, zoom: 1.35 } },
   hair: { k: 'Крок 5', t: 'Образ', pose: POSES.chin_down },
@@ -737,7 +731,6 @@ function updateHeader() {
   const inFlow = cur >= 0 && cur <= LAST;
   $('[data-back]').hidden = !inFlow;
   $('[data-progress]').hidden = !inFlow;
-  $('[data-tag]').hidden = inFlow;
   document.body.classList.toggle('in-flow', inFlow);
   if (!inFlow) return;
   $('[data-progress-n]').textContent = `${cur + 1}/${STEPS.length}`;
@@ -832,44 +825,50 @@ function onNext() {
   goTo(cur + 1);
 }
 
-/* "Як це працює": a bottom sheet with the facts, opened by one tap; focus stays inside while it is open */
+/* bottom sheets ("Як це працює", "Згода і дані"): each opens from the button that names it in aria-controls; focus stays inside while one is open */
 let sheetReturn = null;
-function openSheet() {
-  const sheet = $('[data-sheet]');
+let openSheetEl = null;
+const triggersOf = (sheet) => $$(`[aria-controls="${sheet.id}"]`);
+function openSheet(sheet) {
+  if (openSheetEl) closeSheet({ restore: false });
   sheetReturn = document.activeElement;
+  openSheetEl = sheet;
   sheet.hidden = false;
-  $('[data-how]').setAttribute('aria-expanded', 'true');
+  for (const b of triggersOf(sheet)) b.setAttribute('aria-expanded', 'true');
   document.body.classList.add('sheet-open');
   for (const el of $$('.shell')) el.setAttribute('inert', '');
   requestAnimationFrame(() => sheet.classList.add('is-open'));
   $('.sheet-panel', sheet).focus({ preventScroll: true });
-  capture('casting_step_view', { step: 'how' });
+  capture('casting_step_view', { step: sheet.dataset.sheet });
 }
 function closeSheet({ restore = true } = {}) {
-  const sheet = $('[data-sheet]');
-  if (sheet.hidden) return;
+  const sheet = openSheetEl;
+  if (!sheet) return;
+  openSheetEl = null;
   sheet.classList.remove('is-open');
-  $('[data-how]').setAttribute('aria-expanded', 'false');
+  for (const b of triggersOf(sheet)) b.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('sheet-open');
   for (const el of $$('.shell')) el.removeAttribute('inert');
   setTimeout(() => { sheet.hidden = true; }, reduced() ? 0 : 260);
   if (restore && sheetReturn && typeof sheetReturn.focus === 'function') sheetReturn.focus({ preventScroll: true });
 }
 function wireSheet() {
-  const sheet = $('[data-sheet]');
-  $('[data-how]').addEventListener('click', openSheet);
-  for (const b of $$('[data-sheet-close]', sheet)) b.addEventListener('click', () => closeSheet());
+  for (const sheet of $$('[data-sheet]')) {
+    /* the checkbox's link to the consent is a trigger too: no fragment jump, which the step history would read as "back to the opening" */
+    for (const b of triggersOf(sheet)) b.addEventListener('click', (e) => { e.preventDefault(); openSheet(sheet); });
+    for (const b of $$('[data-sheet-close]', sheet)) b.addEventListener('click', () => closeSheet());
+    sheet.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+      if (e.key !== 'Tab') return;
+      const items = $$('button, [href], [tabindex]:not([tabindex="-1"])', sheet).filter((el) => !el.hidden && el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === $('.sheet-panel', sheet))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+  }
   $('[data-sheet-start]').addEventListener('click', () => { closeSheet({ restore: false }); goTo(0); });
-  sheet.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
-    if (e.key !== 'Tab') return;
-    const items = $$('button, [href], [tabindex]:not([tabindex="-1"])', sheet).filter((el) => !el.hidden && el.offsetParent !== null);
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && (document.activeElement === first || document.activeElement === $('.sheet-panel', sheet))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  });
 }
 
 /* submit: one POST of the whole payload; the sender allows one request at a time and keeps its state across retries */

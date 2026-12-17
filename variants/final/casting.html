@@ -67,7 +67,6 @@
         <canvas class="head-canvas" data-head="stage"></canvas>
         <span class="orbit orbit-a pill pill-pink">9 ракурсів</span>
         <span class="orbit orbit-b pill pill-tang">5 хвилин</span>
-        <span class="orbit orbit-c pill pill-lav">18+ · Україна</span>
       </div>
       <p class="stage-cap"><span class="stage-k" data-stage-k>Прем'єра</span> <span class="stage-t" data-stage-t>Твоє обличчя. Наш серіал.</span></p>
       <div class="tapes tapes-stage">
@@ -86,7 +85,6 @@
           <span class="prog-n" data-progress-n>1/8</span>
           <span class="segs" aria-hidden="true" data-segs></span>
         </div>
-        <span class="pill pill-lime tag" data-tag>18+ · Україна</span>
       </header>
 
       <main id="main" class="main">
@@ -145,7 +143,7 @@
 
           <div class="steps" data-steps>
             <section class="step" data-step="name" aria-labelledby="h-name" hidden>
-              <h1 class="cap" id="h-name" tabindex="-1" data-cap>Як тебе *звати*?</h1>
+              <h1 class="cap" id="h-name" tabindex="-1" data-cap>Як тебе *звуть*?</h1>
               <div class="card">
                 <div class="field">
                   <label class="fbox" for="f-name"><span class="flabel">Ім'я та прізвище</span>
@@ -161,17 +159,14 @@
               <div class="card">
                 <div class="field">
                   <label class="fbox fbox-age" for="f-age"><span class="flabel">Вік</span>
-                    <input class="inp inp-big" id="f-age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="next" required aria-describedby="h-age-help e-age">
-                    <span class="stamp" data-age-stamp aria-hidden="true" hidden>18+</span>
+                    <input class="inp inp-big" id="f-age" name="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="next" required aria-describedby="e-age">
                   </label>
-                  <p class="help" id="h-age-help">Лише 18+</p>
                   <p class="error" id="e-age" data-error-for="age" hidden></p>
                 </div>
                 <div class="field">
                   <label class="fbox" for="f-country"><span class="flabel">Країна проживання</span>
-                    <span class="sel-row"><span class="ua" aria-hidden="true"></span><select class="inp" id="f-country" name="country" required aria-describedby="h-country e-country" data-options="country"></select></span>
+                    <span class="sel-row"><span class="ua" aria-hidden="true"></span><select class="inp" id="f-country" name="country" required aria-describedby="e-country" data-options="country"></select></span>
                   </label>
-                  <p class="help" id="h-country">Лише Україна</p>
                   <p class="error" id="e-country" data-error-for="country" hidden></p>
                 </div>
               </div>
@@ -224,7 +219,7 @@
                   <label class="fbox" for="f-email"><span class="flabel">Пошта</span>
                     <input class="inp" id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" enterkeyhint="next" required aria-describedby="h-email e-email">
                   </label>
-                  <p class="help" id="h-email">Сюди напишемо обраним</p>
+                  <p class="help" id="h-email">Можемо написати сюди, якщо не достукаємося в Instagram</p>
                   <p class="error" id="e-email" data-error-for="email" hidden></p>
                 </div>
               </div>
@@ -271,22 +266,11 @@
             <section class="step" data-step="sign" aria-labelledby="h-sign" hidden>
               <h1 class="cap" id="h-sign" tabindex="-1" data-cap>Згода і *підпис*</h1>
               <div class="card">
-                <details class="consent-text" data-consent-text>
-                  <summary class="consent-sum"><span>Текст згоди на обробку персональних даних</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-                <div class="consent-body" tabindex="0" role="region" aria-label="Текст згоди">
-                  <p>Надсилаючи анкету, я надаю [ENTITY] (далі «Оператор»), який керує сервісом DramaPop, згоду на обробку моїх персональних даних: ім'я та прізвище, вік, стать, країна проживання, колір очей і волосся, нікнейм в Instagram, адреса електронної пошти, фотографії мого обличчя і мій підпис.</p>
-                  <p>Мета обробки: розгляд моєї заявки на кастинг, відбір учасників і зв'язок зі мною щодо можливої співпраці.</p>
-                  <p>Мої фото не використовуються у серіалах, рекламі чи інших матеріалах без окремого письмового договору зі мною.</p>
-                  <p>Дані зберігаються у хмарних сервісах Google. Доступ до них мають лише працівники Оператора, які проводять відбір. Дані зберігаються [RETENTION] з дня подання заявки або до відкликання згоди, після чого видаляються.</p>
-                  <p>Я можу будь-коли відкликати згоду, отримати доступ до своїх даних, виправити або видалити їх, написавши на [CONTACT EMAIL].</p>
-                  <p>Згоду надано відповідно до Закону України «Про захист персональних даних». Мені виповнилося 18 років.</p>
-                </div>
-                </details>
                 <div class="field">
                   <label class="check">
                     <input type="checkbox" name="consent" aria-required="true" aria-describedby="e-consent">
                     <span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    <span>Погоджуюся на обробку моїх персональних даних за текстом згоди</span>
+                    <span>Я надаю згоду на обробку моїх персональних даних, зокрема фотографій і зображення обличчя, на умовах <a href="#consent-sheet" aria-haspopup="dialog" aria-controls="consent-sheet" aria-expanded="false">Згоди на обробку персональних даних</a> і підтверджую, що мені виповнилося 18 років.</span>
                   </label>
                   <p class="error" id="e-consent" data-error-for="consent" hidden></p>
                 </div>
@@ -306,7 +290,7 @@
                   </label>
                   <p class="error" id="e-signature" data-error-for="signature" hidden></p>
                 </div>
-                <p class="fine">Фото не використовуємо без окремого договору з тобою.</p>
+                <p class="fine">Без окремого договору з тобою твої фото не з'являться в серіалах чи рекламі.</p>
                 <div class="send-error" data-send-error role="alert" tabindex="-1" hidden>
                   <p data-send-msg></p>
                   <button class="btn btn-go btn-small" type="button" data-retry>Надіслати ще раз</button>
@@ -336,10 +320,7 @@
           <div class="tapes tapes-done" aria-hidden="true">
             <div class="tape tape-pink"><div class="tape-in" data-ticker-done></div></div>
           </div>
-          <details class="done-data">
-            <summary>Згода і дані</summary>
-            <p>Відкликати згоду чи видалити дані: [CONTACT EMAIL]</p>
-          </details>
+          <button class="done-data" type="button" aria-haspopup="dialog" aria-controls="consent-sheet" aria-expanded="false">Згода і дані</button>
         </section>
       </main>
 
@@ -347,21 +328,54 @@
     </div>
   </div>
 
-  <div class="sheet" id="how-sheet" data-sheet role="dialog" aria-modal="true" aria-labelledby="h-how" hidden>
+  <div class="sheet" id="how-sheet" data-sheet="how" role="dialog" aria-modal="true" aria-labelledby="h-how" hidden>
     <div class="sheet-scrim" data-sheet-close></div>
     <div class="sheet-panel" tabindex="-1">
       <span class="sheet-grip" aria-hidden="true"></span>
       <h2 class="sheet-h" id="h-how">Як це працює</h2>
       <ol class="how-steps">
         <li class="hs hs-lime"><span class="hs-n" aria-hidden="true">1</span><span><strong>Анкета і 9 фото</strong> близько 5 хвилин</span></li>
-        <li class="hs hs-pink"><span class="hs-n" aria-hidden="true">2</span><span><strong>Відбір</strong> пишемо обраним</span></li>
+        <li class="hs hs-pink"><span class="hs-n" aria-hidden="true">2</span><span><strong>Відбір</strong> уважно дивимось анкети</span></li>
         <li class="hs hs-tang"><span class="hs-n" aria-hidden="true">3</span><span><strong>Договір</strong> умови і винагорода</span></li>
       </ol>
       <ul class="how-chips" aria-label="Умови кастингу">
         <li>Серіали з ШІ</li><li>Без зйомок</li><li>18+</li><li>Лише Україна</li>
       </ul>
-      <p class="how-fine">Фото не використовуємо без окремого договору з тобою.</p>
+      <p class="how-fine">Без окремого договору з тобою твої фото не з'являться в серіалах чи рекламі.</p>
       <button class="btn btn-go btn-sheet" type="button" data-sheet-start>Почати кастинг</button>
+      <button class="iconbtn sheet-x" type="button" data-sheet-close aria-label="Закрити">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet" id="consent-sheet" data-sheet="consent" role="dialog" aria-modal="true" aria-labelledby="h-consent-sheet" hidden>
+    <div class="sheet-scrim" data-sheet-close></div>
+    <div class="sheet-panel" tabindex="-1">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <h2 class="sheet-h" id="h-consent-sheet">Згода на обробку персональних даних</h2>
+      <div class="consent-body">
+        <p class="consent-ver">Редакція від «17» грудня 2026 року</p>
+        <p>Я, користувач вебсайту та/або застосунку DramaPop (далі — «Сервіс»), проставляючи позначку у відповідному полі під час реєстрації або проходження сценарію Сервісу, вільно, однозначно та свідомо надаю згоду [ENTITY] (далі — «Володілець») на обробку моїх персональних даних на умовах, викладених нижче. Проставлення позначки є електронною формою згоди, що дає змогу зробити висновок про її надання (стаття 2 Закону України «Про захист персональних даних»).</p>
+        <p class="consent-sec">1. Володілець</p>
+        <p>Володілець персональних даних: [ENTITY], [REG NUMBER], місцезнаходження: [ADDRESS], email для звернень щодо персональних даних: [CONTACT EMAIL].</p>
+        <p class="consent-sec">2. Які дані обробляються</p>
+        <p>(а) ім’я, прізвище, email, номер телефону, дата народження, країна проживання; (б) фотографії та відеозображення, які я завантажую або створюю в Сервісі, зокрема зображення мого обличчя; (в) записи голосу, якщо я їх надаю; (г) технічні дані: IP-адреса, ідентифікатори пристрою, дані про використання Сервісу, файли cookie.</p>
+        <p>Я розумію, що зображення обличчя та голос можуть використовуватися для створення цифрових моделей і в такому разі можуть належати до біометричних даних. Щодо таких даних я надаю окрему однозначну згоду (пункт 1 частини другої статті 7 Закону України «Про захист персональних даних»).</p>
+        <p class="consent-sec">3. Мета обробки</p>
+        <p>(а) реєстрація та надання доступу до Сервісу; (б) обробка завантажених фотографій, створення на їх основі зображень, відео та інших матеріалів, у тому числі з використанням технологій штучного інтелекту; (в) відбір кандидатів для участі в зйомках і укладення з ними окремих договорів; (г) зв’язок зі мною щодо Сервісу; (д) забезпечення безпеки, запобігання шахрайству та виконання вимог законодавства; (е) аналітика та покращення Сервісу.</p>
+        <p>Ця згода не надає Володільцю права публічно використовувати моє зображення чи голос у комерційних аудіовізуальних творах. Таке використання можливе лише на підставі окремого письмового договору зі мною.</p>
+        <p class="consent-sec">4. Дії з даними і треті особи</p>
+        <p>Обробка включає збирання, реєстрацію, накопичення, зберігання, адаптування, зміну, поновлення, використання, знеособлення, знищення та передачу даних. Дані можуть передаватися розпорядникам, які діють за дорученням Володільця (хостинг і хмарні сервіси, постачальники технологій штучного інтелекту, сервіси аналітики та розсилок), а також державним органам у випадках, передбачених законом. Я погоджуюся на передачу даних за межі України, зокрема до США та країн ЄС, за умови забезпечення належного захисту даних (стаття 29 Закону України «Про захист персональних даних»).</p>
+        <p class="consent-sec">5. Строк зберігання</p>
+        <p>Дані зберігаються до досягнення мети обробки, але не довше ніж [3 (три)] роки з дати останньої активності в Сервісі, або до відкликання згоди, якщо інше не вимагається законом. Дані, обробка яких передбачена окремим договором зі мною, зберігаються на умовах такого договору.</p>
+        <p class="consent-sec">6. Мої права</p>
+        <p>Мені повідомлено про мої права відповідно до статті 8 Закону України «Про захист персональних даних», зокрема: знати про джерела збирання, місцезнаходження, мету обробки та одержувачів моїх даних; отримувати доступ до даних; вимагати їх виправлення або знищення; заперечувати проти обробки; звертатися до Уповноваженого Верховної Ради України з прав людини та до суду. Я можу будь-коли відкликати цю згоду, надіславши повідомлення на [CONTACT EMAIL] або через налаштування Сервісу. Відкликання не впливає на правомірність обробки, здійсненої до нього.</p>
+        <p class="consent-sec">7. Вік і достовірність</p>
+        <p>Я підтверджую, що мені виповнилося 18 років, що надані дані є достовірними і що на завантажених мною фотографіях зображено мене або осіб, від яких я отримав(-ла) згоду на таке завантаження.</p>
+      </div>
+      <p class="sheet-note">Щоб відкликати згоду чи видалити дані, напиши нам на [CONTACT EMAIL].</p>
+      <button class="btn btn-go btn-sheet" type="button" data-sheet-close>Зрозуміло</button>
       <button class="iconbtn sheet-x" type="button" data-sheet-close aria-label="Закрити">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
       </button>

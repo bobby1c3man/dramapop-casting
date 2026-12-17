@@ -75,6 +75,10 @@ function emailMessage(raw) {
   const e = String(raw ?? '').trim();
   if (!e) return 'Напиши свою пошту, наприклад name@gmail.com.';
   if (/\s/.test(e)) return 'У пошті не має бути пробілів.';
+  if (/[,;:<>()[\]"\\]/.test(e)) return 'Прибери з пошти зайві знаки: коми, крапки з комою, дужки. Приклад: name@gmail.com.';
+  if ((e.split('@')[1] || '').split('.').some((part) => /\p{Script=Latin}/u.test(part) && /\p{Script=Cyrillic}/u.test(part))) {
+    return 'Схоже, частину адреси після @ набрано українською розкладкою. Перевір літери, наприклад name@gmail.com.';
+  }
   if (!e.includes('@')) return 'У пошті бракує @. Приклад: name@gmail.com.';
   if (e.split('@').length > 2) return 'Перевір пошту: вона має бути схожа на name@gmail.com.';
   if (dotsInEmail(e)) return 'Перевір крапки в пошті: не можна дві крапки поспіль чи крапку біля @ або в кінці. Приклад: name@gmail.com.';
@@ -115,14 +119,14 @@ export function describeErrors(fields = {}, { photos = {}, hasSignature = false,
   if (e.country) e.country = fields.country === 'OTHER' ? 'Поки що приймаємо заявки лише з України. Якщо ти живеш в Україні, обери її в списку.' : 'Обери країну зі списку.';
   if (e.instagram) e.instagram = IG[ig.reason] || IG.chars;
   if (e.email) e.email = emailMessage(fields.email);
-  if (e.eye_color) e.eye_color = 'Обери колір очей: торкнись одного з варіантів.';
-  if (e.hair_color) e.hair_color = 'Обери колір волосся: торкнись одного з варіантів.';
+  if (e.eye_color) e.eye_color = 'Колір очей: обери один з варіантів.';
+  if (e.hair_color) e.hair_color = 'Колір волосся: обери один з варіантів.';
   if (e.photos) e.photos = photosMessage(r.missingPhotos);
   if (e.consent) e.consent = 'Постав галочку, що погоджуєшся на обробку даних. Без цього ми не можемо прийняти заявку.';
   if (e.signature) {
     e.signature = String(typedSignature ?? '').trim()
       ? "Для підпису з клавіатури потрібні ім'я та прізвище, як у першому кроці."
-      : "Розпишися пальцем у полі або введи ім'я та прізвище з клавіатури.";
+      : "Розпишися в полі або введи ім'я та прізвище з клавіатури.";
   }
   r.ok = Object.keys(e).length === 0;
   return r;
